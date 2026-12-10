@@ -86,13 +86,13 @@ else
                             <p class="small mb-2"><strong>Owner:</strong> @project.Owner.Email</p>
                             <p class="small mb-2">
                                 <strong>Deadline:</strong> @project.Deadline.ToString("MMMM d, yyyy")
-                                <partial name="_DeadlineInfo" model="@(project.Deadline.ToDateTime(TimeOnly.MinValue))" />
+                                <partial name="_DeadlineInfo" model="project" />
                             </p>
                             <partial name="_SkillsProgress" model="project" />
                             <div class="d-flex flex-wrap gap-2">
                                 @foreach (var skill in project.SkillsNeeded)
                                 {
-                                    var isCovered = project.Pledges.Any(pledge => pledge.SkillId == skill.Id);
+                                    var isCovered = project.IsSkillCovered(skill.Id);
                                     <span class="skill-chip @(isCovered ? "skill-chip-covered" : string.Empty)">
                                         @(isCovered ? "✓ " : "")@skill.Name
                                     </span>

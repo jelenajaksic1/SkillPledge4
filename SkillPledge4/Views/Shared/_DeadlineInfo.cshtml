@@ -1,7 +1,7 @@
-@model DateTime
+@model Project
 
 @{
-    var daysLeft = (Model.Date - DateTime.Today).Days;
+    var daysLeft = Model.DaysLeft();
     var deadlineText = daysLeft switch
     {
         < 0 => "Deadline passed",
