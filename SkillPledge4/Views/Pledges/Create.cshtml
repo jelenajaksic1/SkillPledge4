@@ -1,0 +1,40 @@
+@model PledgeFormViewModel
+
+@{
+    ViewData["Title"] = "Offer a skill";
+}
+
+<h1>Offer a skill</h1>
+<p class="lead">Back <strong>@Model.ProjectTitle</strong> with your knowledge and time.</p>
+
+<form asp-action="Create" method="post">
+    <input asp-for="ProjectId" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+    <div class="mb-3">
+        <label asp-for="SkillId" class="form-label">Skill</label>
+        <select asp-for="SkillId" asp-items="Model.SkillOptions" class="form-select">
+            <option value="">Choose a skill</option>
+        </select>
+        <span asp-validation-for="SkillId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Hours" class="form-label"></label>
+        <input asp-for="Hours" class="form-control" />
+        <span asp-validation-for="Hours" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Message" class="form-label"></label>
+        <textarea asp-for="Message" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Message" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Offer</button>
+    <a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
