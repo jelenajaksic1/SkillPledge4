@@ -44,10 +44,14 @@ else
                         <div class="mt-auto">
                             <p class="small mb-2"><strong>Owner:</strong> @project.Owner.Email</p>
                             <p class="small mb-2"><strong>Deadline:</strong> @project.Deadline.ToString("MMMM d, yyyy")</p>
+                            <partial name="_SkillsProgress" model="project" />
                             <div class="d-flex flex-wrap gap-2">
                                 @foreach (var skill in project.SkillsNeeded)
                                 {
-                                    <span class="badge text-bg-light border">@skill.Name</span>
+                                    var isCovered = project.Pledges.Any(pledge => pledge.SkillId == skill.Id);
+                                    <span class="badge @(isCovered ? "skill-chip-covered" : "text-bg-light border")">
+                                        @(isCovered ? "✓ " : "")@skill.Name
+                                    </span>
                                 }
                             </div>
                         </div>
