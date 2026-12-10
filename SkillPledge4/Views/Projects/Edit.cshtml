@@ -1,0 +1,14 @@
+@model ProjectFormViewModel
+
+@{
+    ViewData["Title"] = "Edit project";
+    ViewData["FormAction"] = "Edit";
+    ViewData["ShowStatus"] = true;
+}
+
+<h1>Edit project</h1>
+<partial name="_ProjectForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
