@@ -2,11 +2,8 @@
 
 @{
     var neededSkillCount = Model.SkillsNeeded.Count;
-    var coveredSkillCount = Model.SkillsNeeded.Count(skill =>
-        Model.Pledges.Any(pledge => pledge.SkillId == skill.Id));
-    var coveragePercentage = neededSkillCount == 0
-        ? 0
-        : (int)Math.Round(coveredSkillCount * 100.0 / neededSkillCount);
+    var coveredSkillCount = Model.SkillsCoveredCount();
+    var coveragePercentage = Model.SkillsCoveredPercent();
     var allSkillsCovered = neededSkillCount > 0 && coveredSkillCount == neededSkillCount;
 }
 
