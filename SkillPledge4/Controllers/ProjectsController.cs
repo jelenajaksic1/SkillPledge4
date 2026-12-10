@@ -43,7 +43,61 @@ public class ProjectsController(
                 .ThenInclude(pledge => pledge.Skill)
             .FirstOrDefaultAsync(item => item.Id == id);
 
+        ViewData["CurrentUserId"] = userManager.GetUserId(User);
+
         return project is null ? NotFound() : View(project);
+    }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var project = await dbContext.Projects
+            .AsNoTracking()
+            .Include(item => item.Pledges)
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (!await IsOwner(project))
+        {
+            return Forbid();
+        }
+
+        return View(project);
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var project = await dbContext.Projects
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (!await IsOwner(project))
+        {
+            return Forbid();
+        }
+
+        dbContext.Projects.Remove(project);
+        await dbContext.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
     }
 
     [Authorize]
@@ -108,6 +162,12 @@ public class ProjectsController(
         await dbContext.SaveChangesAsync();
 
         return RedirectToAction(nameof(Details), new { id = project.Id });
+    }
+
+    private async Task<bool> IsOwner(Project project)
+    {
+        var user = await userManager.GetUserAsync(User);
+        return user is not null && user.Id == project.OwnerId;
     }
 
     private async Task PopulateAvailableSkillsAsync(ProjectFormViewModel viewModel)
