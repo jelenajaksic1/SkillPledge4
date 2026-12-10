@@ -266,6 +266,11 @@ main {
   margin-bottom: 1.5rem;
 }
 
+.project-share-fallback {
+  flex: 1 1 100%;
+  min-width: 16rem;
+}
+
 .hours-pill {
   display: inline-flex;
   align-items: center;
