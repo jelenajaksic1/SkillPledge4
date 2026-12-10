@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SkillPledge4.Data;
@@ -70,6 +71,28 @@ namespace SkillPledge4.Controllers
         public IActionResult Privacy()
         {
             return View();
+        }
+
+        [Route("Home/StatusCode/{code:int}")]
+        public IActionResult StatusCodePage(int code)
+        {
+            var originalPath = HttpContext.Features.Get<IStatusCodeReExecuteFeature>()?.OriginalPath;
+            var isProjectEditDenied = code == StatusCodes.Status403Forbidden
+                && originalPath is not null
+                && new PathString(originalPath).StartsWithSegments(
+                    "/Projects/Edit",
+                    StringComparison.OrdinalIgnoreCase);
+
+            Response.StatusCode = code;
+            ViewData["StatusCode"] = code;
+            ViewData["IsProjectEditDenied"] = isProjectEditDenied;
+            ViewData["Title"] = isProjectEditDenied
+                ? "Access denied"
+                : code == StatusCodes.Status404NotFound
+                    ? "Page not found"
+                    : "Something went wrong";
+
+            return View("StatusCode");
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
