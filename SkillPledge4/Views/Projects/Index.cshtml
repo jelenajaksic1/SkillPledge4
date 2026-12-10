@@ -43,7 +43,10 @@ else
                         <p class="card-text text-muted">@project.Description</p>
                         <div class="mt-auto">
                             <p class="small mb-2"><strong>Owner:</strong> @project.Owner.Email</p>
-                            <p class="small mb-2"><strong>Deadline:</strong> @project.Deadline.ToString("MMMM d, yyyy")</p>
+                            <p class="small mb-2">
+                                <strong>Deadline:</strong> @project.Deadline.ToString("MMMM d, yyyy")
+                                <partial name="_DeadlineInfo" model="@(project.Deadline.ToDateTime(TimeOnly.MinValue))" />
+                            </p>
                             <partial name="_SkillsProgress" model="project" />
                             <div class="d-flex flex-wrap gap-2">
                                 @foreach (var skill in project.SkillsNeeded)
