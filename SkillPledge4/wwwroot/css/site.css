@@ -309,41 +309,209 @@ main {
   text-align: start;
 }
 
-.skillpledge-hero {
-  background: linear-gradient(135deg, #f1f6ff, #f4fbf8);
+.hero {
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border: 1px solid var(--sp-line);
+  border-radius: 1.5rem;
+  background: #fff;
 }
 
-.skillpledge-steps {
-  display: grid;
-  gap: 0.75rem;
+.hero-title {
+  max-width: 13ch;
+  margin-bottom: 1rem;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  line-height: 1.02;
 }
 
-.skillpledge-step {
+.hero-lead {
+  max-width: 38rem;
+  margin-bottom: 1.5rem;
+  color: var(--bs-secondary-color);
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.pledge-ticket {
   display: flex;
+  width: min(100%, 28rem);
+  min-height: 15rem;
+  align-items: stretch;
+  overflow: hidden;
+  transform: rotate(-2deg);
+  border: 1px solid var(--sp-line);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0.65rem 0.65rem 0 var(--sp-blue);
+  transition: transform 180ms ease;
+}
+
+.pledge-ticket:hover {
+  transform: rotate(0);
+}
+
+.pledge-ticket-hours {
+  display: flex;
+  min-width: 7rem;
+  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.8rem 1rem;
-  border-radius: 0.75rem;
-  background-color: white;
+  justify-content: center;
+  gap: 0;
+  padding: 1rem;
+  color: var(--sp-ink);
+  background: var(--sp-star);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.pledge-ticket-number {
+  font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(3.5rem, 8vw, 5rem);
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.pledge-ticket-divider {
+  width: 0;
+  flex: 0 0 0;
+  border-left: 2px dashed var(--sp-line);
+}
+
+.pledge-ticket-content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.pledge-ticket-content h2 {
+  overflow-wrap: anywhere;
+}
+
+.pledge-ticket-content blockquote {
+  color: var(--bs-secondary-color);
+  font-style: italic;
+}
+
+.stats-strip {
+  --bs-gutter-x: 0.75rem;
+  --bs-gutter-y: 0.75rem;
+}
+
+.stats-item {
+  display: flex;
+  height: 100%;
+  min-height: 7rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid var(--sp-line);
+  border-radius: 1rem;
+  background: #fff;
+  text-align: center;
+}
+
+.stats-item-hours {
+  border-color: var(--sp-star);
+  background: var(--sp-star-soft);
+}
+
+.stats-label {
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
-.skillpledge-step-number {
+.stats-value {
+  color: var(--sp-ink);
+  font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: home-step;
+}
+
+.steps li {
+  display: flex;
+  min-height: 8rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--sp-line);
+  border-radius: 1rem;
+  background: #fff;
+  font-weight: 700;
+  counter-increment: home-step;
+}
+
+.steps li::before {
   display: grid;
   width: 2rem;
   height: 2rem;
   place-items: center;
-  flex: 0 0 auto;
   border-radius: 50%;
-  background-color: var(--bs-primary);
-  color: white;
+  color: #fff;
+  background: var(--sp-blue);
+  content: counter(home-step);
 }
 
-.skillpledge-project-description {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+.cta-band {
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border-radius: 1.25rem;
+  color: #fff;
+  background: var(--sp-blue);
+}
+
+.cta-band h2 {
+  color: #fff;
+}
+
+@media (max-width: 767.98px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pledge-ticket {
+    min-height: 12rem;
+    box-shadow: 0.4rem 0.4rem 0 var(--sp-blue);
+  }
+
+  .pledge-ticket-hours {
+    min-width: 5.5rem;
+    padding: 0.75rem;
+  }
+
+  .pledge-ticket-content {
+    padding: 1rem;
+  }
+
+  .stats-item {
+    min-height: 6rem;
+    padding: 0.75rem 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pledge-ticket {
+    transition: none;
+  }
 }
 
 @media (max-width: 991.98px) {
