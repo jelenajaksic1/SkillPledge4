@@ -54,13 +54,10 @@
             </dd>
             <dt class="col-sm-3">Project owner</dt>
             <dd class="col-sm-9">
+                <a asp-controller="Profiles" asp-action="Index" asp-route-id="@Model.OwnerId">@Model.Owner.PublicName()</a>
                 @if ((isOwner || hasPledged) && !string.IsNullOrWhiteSpace(Model.Owner.Email))
                 {
-                    <a href="mailto:@Model.Owner.Email">@Model.Owner.Email</a>
-                }
-                else
-                {
-                    @Model.Owner.PublicName()
+                    <span> · <a href="mailto:@Model.Owner.Email">@Model.Owner.Email</a></span>
                 }
             </dd>
         </dl>
@@ -133,14 +130,11 @@
                                     <span class="hours-pill">@pledge.Hours hours</span>
                                 </td>
                                 <td>
+                                    <a asp-controller="Profiles" asp-action="Index" asp-route-id="@pledge.UserId">@pledge.User.PublicName()</a>
                                     @if ((isOwner || pledge.UserId == currentUserId)
                                         && !string.IsNullOrWhiteSpace(pledge.User.Email))
                                     {
-                                        <a href="mailto:@pledge.User.Email">@pledge.User.Email</a>
-                                    }
-                                    else
-                                    {
-                                        @pledge.User.PublicName()
+                                        <span> · <a href="mailto:@pledge.User.Email">@pledge.User.Email</a></span>
                                     }
                                 </td>
                                 <td>@pledge.Message</td>
