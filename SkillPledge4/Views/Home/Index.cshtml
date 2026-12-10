@@ -1,16 +1,133 @@
-﻿@model SkillPledge4.ViewModels.HomeViewModel
+﻿@model HomeViewModel
+
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "SkillPledge";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="skillpledge-hero rounded-4 p-4 p-lg-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <p class="text-uppercase fw-semibold text-primary mb-2">Your skills can make a difference</p>
+            <h1 class="display-5 fw-bold">Back projects with your knowledge – not with money</h1>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a asp-controller="Projects" asp-action="Index" class="btn btn-primary btn-lg">Browse projects</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Projects" asp-action="Create" class="btn btn-outline-primary btn-lg">Post a project</a>
+                }
+                else
+                {
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary btn-lg">Register</a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <ol class="skillpledge-steps list-unstyled mb-0">
+                <li class="skillpledge-step">
+                    <span class="skillpledge-step-number">1</span>
+                    <span>Post a project</span>
+                </li>
+                <li class="skillpledge-step">
+                    <span class="skillpledge-step-number">2</span>
+                    <span>Students offer skills and hours</span>
+                </li>
+                <li class="skillpledge-step">
+                    <span class="skillpledge-step-number">3</span>
+                    <span>Work together</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+</section>
 
-<section class="container py-4" aria-labelledby="top-helpers-title">
+<section aria-label="SkillPledge totals" class="mb-5">
+    <div class="row row-cols-2 row-cols-lg-4 g-3">
+        <div class="col">
+            <div class="card h-100 text-center shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Open projects</p>
+                    <p class="display-6 fw-bold mb-0">@Model.OpenProjectCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 text-center shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Pledges</p>
+                    <p class="display-6 fw-bold mb-0">@Model.PledgeCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 text-center shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Hours of knowledge pledged</p>
+                    <p class="display-6 fw-bold mb-0">@Model.TotalHoursPledged</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 text-center shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Skills covered in total</p>
+                    <p class="display-6 fw-bold mb-0">@Model.SkillsCoveredCount</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section aria-labelledby="newest-projects-heading">
+    <div class="d-flex justify-content-between align-items-end gap-3 mb-3">
+        <div>
+            <h2 id="newest-projects-heading" class="h3 mb-1">Newest open projects</h2>
+            <p class="text-muted mb-0">Find a project where you can contribute.</p>
+        </div>
+        <a asp-controller="Projects" asp-action="Index" class="link-primary">Browse all projects</a>
+    </div>
+
+    @if (Model.NewestOpenProjects.Count == 0)
+    {
+        <div class="alert alert-info" role="status">
+            No open projects yet. <a asp-controller="Projects" asp-action="Index" class="alert-link">Browse projects</a>
+            or be the first to share an idea.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var project in Model.NewestOpenProjects)
+            {
+                <div class="col">
+                    <article class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <h3 class="h5 card-title mb-0">
+                                    <a class="stretched-link text-decoration-none"
+                                       asp-controller="Projects"
+                                       asp-action="Details"
+                                       asp-route-id="@project.Id">@project.Title</a>
+                                </h3>
+                                <partial name="_StatusBadge" model="project.Status" />
+                            </div>
+                            <p class="card-text text-muted skillpledge-project-description">@project.Description</p>
+                            <div class="d-flex flex-wrap gap-2 mt-auto">
+                                @foreach (var skill in project.SkillsNeeded)
+                                {
+                                    <span class="badge text-bg-light border">@skill.Name</span>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section class="py-4" aria-labelledby="top-helpers-title">
     <div class="top-helpers-section mx-auto">
-        <h2 id="top-helpers-title" class="mb-3">Top helpers</h2>
+        <h2 id="top-helpers-title" class="h3 mb-3">Top helpers</h2>
         @if (Model.TopHelpers.Count == 0)
         {
             <div class="project-empty-state text-center">
