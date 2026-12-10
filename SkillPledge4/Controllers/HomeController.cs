@@ -35,28 +35,29 @@ namespace SkillPledge4.Controllers
                 .Take(5)
                 .ToListAsync();
 
+            var acceptedPledges = context.Pledges
+                .AsNoTracking()
+                .Where(pledge => pledge.Status == PledgeStatus.Accepted);
+
             var viewModel = new HomeViewModel
             {
-                OpenProjectCount = await context.Projects
+                OpenProjects = await context.Projects
                     .AsNoTracking()
                     .CountAsync(project => project.Status == ProjectStatus.Open),
-                PledgeCount = await context.Pledges
-                    .AsNoTracking()
-                    .CountAsync(),
-                TotalHoursPledged = await context.Pledges
-                    .AsNoTracking()
+                PledgeCount = await acceptedPledges.CountAsync(),
+                HoursPledged = await acceptedPledges
                     .SumAsync(pledge => (int?)pledge.Hours) ?? 0,
-                SkillsCoveredCount = await context.Pledges
-                    .AsNoTracking()
-                    .Select(pledge => pledge.SkillId)
+                SkillsCovered = await acceptedPledges
+                    .Select(pledge => new { pledge.ProjectId, pledge.SkillId })
                     .Distinct()
                     .CountAsync(),
-                NewestOpenProjects = await context.Projects
+                NewestProjects = await context.Projects
                     .AsNoTracking()
                     .Where(project => project.Status == ProjectStatus.Open)
                     .OrderByDescending(project => project.CreatedAt)
                     .Take(3)
                     .Include(project => project.SkillsNeeded)
+                    .Include(project => project.Pledges)
                     .ToListAsync(),
                 TopHelpers = topHelpers
                     .Select(helper => new TopHelper(helper.User.PublicName(), helper.Hours, helper.Projects))
