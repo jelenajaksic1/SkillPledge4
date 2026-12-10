@@ -1,0 +1,39 @@
+@model ProjectFormViewModel
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Deadline" class="form-label"></label>
+        <input asp-for="Deadline" type="date" class="form-control" />
+        <span asp-validation-for="Deadline" class="text-danger"></span>
+    </div>
+    <fieldset class="mb-3">
+        <legend class="col-form-label">Skills needed</legend>
+        @foreach (var skill in Model.AvailableSkills)
+        {
+            var skillId = int.Parse(skill.Value!);
+            <div class="form-check">
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="SelectedSkillIds"
+                       value="@skill.Value"
+                       id="skill-@skill.Value"
+                       checked="@(Model.SelectedSkillIds.Contains(skillId) ? "checked" : null)" />
+                <label class="form-check-label" for="skill-@skill.Value">@skill.Text</label>
+            </div>
+        }
+        <span asp-validation-for="SelectedSkillIds" class="text-danger"></span>
+    </fieldset>
+    <button type="submit" class="btn btn-primary">Post project</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
