@@ -106,6 +106,7 @@ public static class DbSeeder
                 User = users[1],
                 Skill = skills["Photography & video"],
                 Hours = 8,
+                Status = PledgeStatus.Accepted,
                 Message = "I can photograph the garden and document the first harvest."
             },
             new Pledge
@@ -114,7 +115,35 @@ public static class DbSeeder
                 User = users[0],
                 Skill = skills["UX design"],
                 Hours = 12,
+                Status = PledgeStatus.Accepted,
                 Message = "I can help test the route map with students and improve the layout."
+            },
+            new Pledge
+            {
+                Project = projects[0],
+                User = users[1],
+                Skill = skills["Marketing"],
+                Hours = 4,
+                Status = PledgeStatus.Pending,
+                Message = "I can help promote the garden exchange."
+            },
+            new Pledge
+            {
+                Project = projects[2],
+                User = users[1],
+                Skill = skills["Social media"],
+                Hours = 6,
+                Status = PledgeStatus.Pending,
+                Message = "I can share updates from the food lab."
+            },
+            new Pledge
+            {
+                Project = projects[3],
+                User = users[0],
+                Skill = skills["Web development"],
+                Hours = 10,
+                Status = PledgeStatus.Pending,
+                Message = "I can help build the study-planning tool."
             });
 
         await dbContext.SaveChangesAsync();

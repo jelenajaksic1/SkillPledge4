@@ -6,6 +6,11 @@
     var isOwner = ViewData["IsOwner"] as bool? == true;
     var hasPledged = ViewData["HasPledged"] as bool? == true;
     var shareUrl = Url.Action("Details", "Projects", new { id = Model.Id }, protocol: Context.Request.Scheme) ?? string.Empty;
+    var visiblePledges = Model.Pledges
+        .Where(pledge => pledge.Status != PledgeStatus.Declined
+            || isOwner
+            || pledge.UserId == currentUserId)
+        .ToList();
 }
 
 <p><a asp-action="Index">Back to projects</a></p>
@@ -104,9 +109,9 @@
         }
 
         <h2 class="h4 mt-4">Pledges</h2>
-        @if (Model.Pledges.Count == 0)
+        @if (visiblePledges.Count == 0)
         {
-            <p class="text-muted">No pledges yet.</p>
+            <p class="text-muted">@(Model.Pledges.Count == 0 ? "No pledges yet." : "No pledges to show.")</p>
         }
         else
         {
@@ -122,10 +127,20 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var pledge in Model.Pledges)
+                        @foreach (var pledge in visiblePledges)
                         {
-                            <tr>
-                                <td>@pledge.Skill.Name</td>
+                            <tr class="@(pledge.Status == PledgeStatus.Pending ? "table-secondary" : string.Empty)">
+                                <td>
+                                    @pledge.Skill.Name
+                                    @if (pledge.Status == PledgeStatus.Pending)
+                                    {
+                                        <span class="badge text-bg-secondary">Pending</span>
+                                    }
+                                    else if (pledge.Status == PledgeStatus.Declined)
+                                    {
+                                        <span class="badge text-bg-danger">Declined</span>
+                                    }
+                                </td>
                                 <td>
                                     <span class="hours-pill">@pledge.Hours hours</span>
                                 </td>
@@ -139,15 +154,28 @@
                                 </td>
                                 <td>@pledge.Message</td>
                                 <td>
-                                    @if (currentUserId == pledge.UserId)
-                                    {
-                                        <form asp-controller="Pledges" asp-action="Withdraw" method="post">
-                                            <input type="hidden" name="id" value="@pledge.Id" />
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger"
-                                                    onclick="return confirm('Withdraw this pledge?');">Withdraw</button>
-                                        </form>
-                                    }
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @if (isOwner && pledge.Status == PledgeStatus.Pending)
+                                        {
+                                            <form asp-controller="Pledges" asp-action="Accept" method="post">
+                                                <input type="hidden" name="id" value="@pledge.Id" />
+                                                <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                                            </form>
+                                            <form asp-controller="Pledges" asp-action="Decline" method="post">
+                                                <input type="hidden" name="id" value="@pledge.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Decline</button>
+                                            </form>
+                                        }
+                                        @if (currentUserId == pledge.UserId)
+                                        {
+                                            <form asp-controller="Pledges" asp-action="Withdraw" method="post">
+                                                <input type="hidden" name="id" value="@pledge.Id" />
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('Withdraw this pledge?');">Withdraw</button>
+                                            </form>
+                                        }
+                                    </div>
                                 </td>
                             </tr>
                         }
