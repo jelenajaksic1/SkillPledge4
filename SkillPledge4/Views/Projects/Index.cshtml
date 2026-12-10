@@ -20,18 +20,41 @@
 </div>
 
 <form asp-action="Index" method="get" class="row g-2 mb-4">
-    <div class="col-md-5">
+    <div class="col-md-4">
         <label for="search" class="form-label">Search projects</label>
         <input type="search" id="search" name="search" value="@ViewBag.Search" class="form-control" />
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <label for="skillId" class="form-label">Skill</label>
         @Html.DropDownList("skillId",
             (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Skills,
             "All skills",
             new { @class = "form-select" })
     </div>
-    <div class="col-md-3 d-flex align-items-end gap-2">
+    <div class="col-md-3">
+        <label for="sort" class="form-label">Sort</label>
+        <select id="sort" name="sort" class="form-select">
+            @if (ViewBag.Sort == "deadline")
+            {
+                <option value="newest">Newest</option>
+                <option value="deadline" selected>Nearest deadline</option>
+                <option value="popular">Most popular</option>
+            }
+            else if (ViewBag.Sort == "popular")
+            {
+                <option value="newest">Newest</option>
+                <option value="deadline">Nearest deadline</option>
+                <option value="popular" selected>Most popular</option>
+            }
+            else
+            {
+                <option value="newest" selected>Newest</option>
+                <option value="deadline">Nearest deadline</option>
+                <option value="popular">Most popular</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end gap-2">
         <button type="submit" class="btn btn-primary">Filter</button>
         <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
     </div>
@@ -39,11 +62,7 @@
 
 @if (!Model.Any())
 {
-    <section class="project-empty-state text-center" role="status">
-        <h2>No open projects yet</h2>
-        <p>Be the first to share a project with the community.</p>
-        <a asp-action="Create" class="btn btn-primary">Post a project</a>
-    </section>
+    <h2 class="text-center">No projects found</h2>
 }
 else
 {
