@@ -225,6 +225,54 @@ main {
   color: var(--sp-blue);
 }
 
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--sp-line);
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.filter-bar > div:nth-child(1) {
+  grid-column: span 4;
+}
+
+.filter-bar > div:nth-child(2) {
+  grid-column: span 3;
+}
+
+.filter-bar > div:nth-child(3) {
+  grid-column: span 3;
+}
+
+.filter-bar > div:nth-child(4) {
+  grid-column: span 2;
+}
+
+.filter-bar > div {
+  width: auto;
+}
+
+.filter-bar .form-label {
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--sp-line);
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
 .clamp-3 {
   display: -webkit-box;
   overflow: hidden;
@@ -527,6 +575,16 @@ main {
     align-items: flex-start;
     flex-direction: column;
     gap: 0.5rem;
+  }
+
+  .filter-bar {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .filter-bar > div:nth-child(n) {
+    grid-column: 1;
   }
 }
 
