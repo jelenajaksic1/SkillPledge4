@@ -13,7 +13,7 @@
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info" role="status">There are no projects to show yet.</div>
+    <div class="alert alert-info" role="status">No projects found</div>
 }
 else
 {
@@ -34,6 +34,7 @@ else
                         </div>
                         <p class="card-text text-muted">@project.Description</p>
                         <div class="mt-auto">
+                            <p class="small mb-2"><strong>Owner:</strong> @project.Owner.Email</p>
                             <p class="small mb-2"><strong>Deadline:</strong> @project.Deadline.ToString("MMMM d, yyyy")</p>
                             <div class="d-flex flex-wrap gap-2">
                                 @foreach (var skill in project.SkillsNeeded)

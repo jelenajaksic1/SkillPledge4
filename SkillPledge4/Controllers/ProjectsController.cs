@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SkillPledge4.Data;
+using SkillPledge4.Models;
 
 namespace SkillPledge4.Controllers;
 
@@ -10,6 +11,8 @@ public class ProjectsController(ApplicationDbContext dbContext) : Controller
     {
         var projects = await dbContext.Projects
             .AsNoTracking()
+            .Where(project => project.Status == ProjectStatus.Open)
+            .Include(project => project.Owner)
             .Include(project => project.SkillsNeeded)
             .OrderByDescending(project => project.CreatedAt)
             .ToListAsync();
