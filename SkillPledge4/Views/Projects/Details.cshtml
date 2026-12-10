@@ -5,6 +5,7 @@
     var currentUserId = ViewData["CurrentUserId"] as string;
     var isOwner = ViewData["IsOwner"] as bool? == true;
     var hasPledged = ViewData["HasPledged"] as bool? == true;
+    var shareUrl = Url.Action("Details", "Projects", new { id = Model.Id }, protocol: Context.Request.Scheme) ?? string.Empty;
 }
 
 <p><a asp-action="Index">Back to projects</a></p>
@@ -13,8 +14,29 @@
     <div class="card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
             <h1>@Model.Title</h1>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
                 <partial name="_StatusBadge" model="Model.Status" />
+                <div class="project-share-actions d-flex flex-wrap align-items-center gap-2">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            data-copy-project-link
+                            data-share-url="@shareUrl"
+                            data-share-title="@Model.Title"
+                            aria-live="polite"
+                            aria-atomic="true">Copy link</button>
+                    <button type="button"
+                            class="btn btn-primary"
+                            data-share-project
+                            data-share-url="@shareUrl"
+                            data-share-title="@Model.Title"
+                            hidden>Share</button>
+                    <input type="text"
+                           class="form-control project-share-fallback"
+                           data-share-fallback
+                           aria-label="Project link to copy"
+                           readonly
+                           hidden />
+                </div>
                 @if (currentUserId == Model.OwnerId)
                 {
                     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
