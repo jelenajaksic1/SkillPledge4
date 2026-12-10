@@ -20,6 +20,8 @@ public class Pledge
 
     public Skill Skill { get; set; } = null!;
 
+    public PledgeStatus Status { get; set; } = PledgeStatus.Pending;
+
     [Range(1, 200)]
     public int Hours { get; set; }
 

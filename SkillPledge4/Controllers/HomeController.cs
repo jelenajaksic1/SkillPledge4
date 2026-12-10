@@ -13,6 +13,7 @@ namespace SkillPledge4.Controllers
         {
             var topHelpers = await context.Pledges
                 .AsNoTracking()
+                .Where(pledge => pledge.Status == PledgeStatus.Accepted)
                 .GroupBy(pledge => pledge.UserId)
                 .Select(group => new
                 {

@@ -14,11 +14,12 @@ public static class ProjectRules
     public static bool AcceptsPledges(this Project project) =>
         project.Status == ProjectStatus.Open && !project.IsDeadlinePassed();
 
-    // Checks whether any pledge covers the specified skill.
+    // Checks whether an accepted pledge covers the specified skill.
     public static bool IsSkillCovered(this Project project, int skillId) =>
-        project.Pledges.Any(pledge => pledge.SkillId == skillId);
+        project.Pledges.Any(pledge =>
+            pledge.SkillId == skillId && pledge.Status == PledgeStatus.Accepted);
 
-    // Counts needed skills that have at least one pledge.
+    // Counts needed skills covered by accepted pledges.
     public static int SkillsCoveredCount(this Project project) =>
         project.SkillsNeeded.Count(skill => project.IsSkillCovered(skill.Id));
 
@@ -28,7 +29,9 @@ public static class ProjectRules
             ? 0
             : (int)Math.Round(project.SkillsCoveredCount() * 100.0 / project.SkillsNeeded.Count);
 
-    // Sums the hours offered by all pledges.
+    // Sums the hours offered by accepted pledges.
     public static int TotalHours(this Project project) =>
-        project.Pledges.Sum(pledge => pledge.Hours);
+        project.Pledges
+            .Where(pledge => pledge.Status == PledgeStatus.Accepted)
+            .Sum(pledge => pledge.Hours);
 }

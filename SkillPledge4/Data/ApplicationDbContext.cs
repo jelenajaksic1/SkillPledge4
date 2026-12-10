@@ -61,6 +61,11 @@ namespace SkillPledge4.Data
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.Entity<Pledge>()
+                .Property(pledge => pledge.Status)
+                // Keep EF from using the migration's Accepted backfill default for new pledges.
+                .HasConversion<string>();
+
+            builder.Entity<Pledge>()
                 .HasOne(pledge => pledge.User)
                 .WithMany()
                 .HasForeignKey(pledge => pledge.UserId)

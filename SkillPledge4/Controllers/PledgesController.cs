@@ -109,6 +109,7 @@ public class PledgesController(
             ProjectId = project.Id,
             UserId = userId,
             SkillId = viewModel.SkillId!.Value,
+            Status = PledgeStatus.Pending,
             Hours = viewModel.Hours,
             Message = viewModel.Message
         };
@@ -117,6 +118,66 @@ public class PledgesController(
         await dbContext.SaveChangesAsync();
 
         return RedirectToAction("Details", "Projects", new { id = project.Id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Accept(int id)
+    {
+        var pledge = await dbContext.Pledges
+            .Include(item => item.Project)
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (pledge is null)
+        {
+            return NotFound();
+        }
+
+        if (pledge.Project.OwnerId != userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        if (pledge.Status != PledgeStatus.Pending)
+        {
+            return BadRequest();
+        }
+
+        pledge.Status = PledgeStatus.Accepted;
+        await dbContext.SaveChangesAsync();
+
+        TempData["Message"] = "Pledge accepted.";
+        return RedirectToAction("Details", "Projects", new { id = pledge.ProjectId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Decline(int id)
+    {
+        var pledge = await dbContext.Pledges
+            .Include(item => item.Project)
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (pledge is null)
+        {
+            return NotFound();
+        }
+
+        if (pledge.Project.OwnerId != userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        if (pledge.Status != PledgeStatus.Pending)
+        {
+            return BadRequest();
+        }
+
+        pledge.Status = PledgeStatus.Declined;
+        await dbContext.SaveChangesAsync();
+
+        TempData["Message"] = "Pledge declined.";
+        return RedirectToAction("Details", "Projects", new { id = pledge.ProjectId });
     }
 
     [HttpPost]
@@ -173,7 +234,9 @@ public class PledgesController(
         }
 
         if (skillId.HasValue && project.Pledges.Any(pledge =>
-            pledge.UserId == userId && pledge.SkillId == skillId.Value))
+            pledge.UserId == userId
+            && pledge.SkillId == skillId.Value
+            && pledge.Status != PledgeStatus.Declined))
         {
             return "You already offer this skill to this project";
         }

@@ -31,7 +31,7 @@ public class ProfilesController(
 
         var pledges = await dbContext.Pledges
             .AsNoTracking()
-            .Where(pledge => pledge.UserId == id)
+            .Where(pledge => pledge.UserId == id && pledge.Status == PledgeStatus.Accepted)
             .Include(pledge => pledge.Skill)
             .Include(pledge => pledge.Project)
             .ToListAsync();
