@@ -33,6 +33,41 @@
     </div>
 </section>
 
+@if (Model.IsOwnProfile)
+{
+    <section class="project-card card mb-4" aria-labelledby="my-pledges-title">
+        <div class="card-body">
+            <h2 id="my-pledges-title" class="h4">My pledges</h2>
+            @if (Model.MyPledges.Count == 0)
+            {
+                <p class="text-muted mb-0">You have not made any pledges yet.</p>
+            }
+            else
+            {
+                <div class="d-grid gap-3">
+                    @foreach (var pledge in Model.MyPledges)
+                    {
+                        var (statusLabel, statusClass) = pledge.Status switch
+                        {
+                            PledgeStatus.Accepted => ("Accepted", "text-bg-success"),
+                            PledgeStatus.Declined => ("Declined", "text-bg-danger"),
+                            _ => ("Pending", "text-bg-secondary")
+                        };
+
+                        <article class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div>
+                                <a asp-controller="Projects" asp-action="Details" asp-route-id="@pledge.ProjectId">@pledge.ProjectTitle</a>
+                                <p class="small text-muted mb-0">@pledge.SkillName · @pledge.Hours hours</p>
+                            </div>
+                            <span class="badge @statusClass">@statusLabel</span>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+
 <section class="project-card card mb-4" aria-labelledby="backed-projects-title">
     <div class="card-body">
         <h2 id="backed-projects-title" class="h4">Projects backed</h2>
