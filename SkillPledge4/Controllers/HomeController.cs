@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SkillPledge4.Data;
 using SkillPledge4.Models;
 using SkillPledge4.ViewModels;
@@ -36,6 +36,27 @@ namespace SkillPledge4.Controllers
 
             var viewModel = new HomeViewModel
             {
+                OpenProjectCount = await context.Projects
+                    .AsNoTracking()
+                    .CountAsync(project => project.Status == ProjectStatus.Open),
+                PledgeCount = await context.Pledges
+                    .AsNoTracking()
+                    .CountAsync(),
+                TotalHoursPledged = await context.Pledges
+                    .AsNoTracking()
+                    .SumAsync(pledge => (int?)pledge.Hours) ?? 0,
+                SkillsCoveredCount = await context.Pledges
+                    .AsNoTracking()
+                    .Select(pledge => pledge.SkillId)
+                    .Distinct()
+                    .CountAsync(),
+                NewestOpenProjects = await context.Projects
+                    .AsNoTracking()
+                    .Where(project => project.Status == ProjectStatus.Open)
+                    .OrderByDescending(project => project.CreatedAt)
+                    .Take(3)
+                    .Include(project => project.SkillsNeeded)
+                    .ToListAsync(),
                 TopHelpers = topHelpers
                     .Select(helper => new TopHelper(helper.User.PublicName(), helper.Hours, helper.Projects))
                     .ToList()

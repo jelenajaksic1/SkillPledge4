@@ -37,8 +37,10 @@ public static class DbSeeder
 
         var users = new[]
         {
-            await GetOrCreateDemoUserAsync(userManager, "alex.student@example.com", demoPassword),
-            await GetOrCreateDemoUserAsync(userManager, "sam.student@example.com", demoPassword)
+            await GetOrCreateDemoUserAsync(userManager, "avery.vale@skillpledge.test", demoPassword),
+            await GetOrCreateDemoUserAsync(userManager, "milo.fern@skillpledge.test", demoPassword),
+            await GetOrCreateDemoUserAsync(userManager, "nia.sol@skillpledge.test", demoPassword),
+            await GetOrCreateDemoUserAsync(userManager, "orin.wren@skillpledge.test", demoPassword)
         };
 
         if (await dbContext.Projects.AnyAsync())
@@ -63,38 +65,77 @@ public static class DbSeeder
         {
             new Project
             {
-                Title = "Community Garden Exchange",
-                Description = "Create a shared garden where students can grow seasonal produce, exchange seeds, and learn practical urban agriculture.",
+                Title = "Echoes of the Marsh: A 2D Game",
+                Description = "Design a gentle 2D adventure inspired by wetlands, where players restore habitats and learn about local wildlife.",
+                Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30)),
+                CreatedAt = DateTime.UtcNow.AddDays(-8),
+                Status = ProjectStatus.InProgress,
+                Owner = users[0],
+                SkillsNeeded = [skills["Web development"], skills["Graphic design"], skills["Mobile development"]]
+            },
+            new Project
+            {
+                Title = "Zero-Waste Campus Café",
+                Description = "Help a student café cut food waste with seasonal menus, reusable packaging, and a simple plan for surplus ingredients.",
+                Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(50)),
+                CreatedAt = DateTime.UtcNow.AddDays(-7),
+                Status = ProjectStatus.Completed,
+                Owner = users[1],
+                SkillsNeeded = [skills["Marketing"], skills["Financial planning"], skills["Social media"]]
+            },
+            new Project
+            {
+                Title = "Student Sound: Campus Music Festival",
+                Description = "Bring student bands together for a welcoming, low-impact festival with clear event information and a memorable photo story.",
+                Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(21)),
+                CreatedAt = DateTime.UtcNow.AddDays(-6),
+                Owner = users[2],
+                SkillsNeeded = [skills["Marketing"], skills["Photography & video"], skills["Social media"], skills["Copywriting"]]
+            },
+            new Project
+            {
+                Title = "Slavonia Slow Travel",
+                Description = "Create a small tourism startup that connects visitors with local routes, family-run businesses, and cultural experiences in Slavonia.",
                 Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(60)),
+                CreatedAt = DateTime.UtcNow.AddDays(-5),
+                Owner = users[3],
+                SkillsNeeded = [skills["Business plan"], skills["Marketing"], skills["Photography & video"]]
+            },
+            new Project
+            {
+                Title = "Erasmus Language Exchange",
+                Description = "Build a friendly app that helps Erasmus students find conversation partners and practice each other's languages.",
+                Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(14)),
+                CreatedAt = DateTime.UtcNow.AddDays(-4),
+                Owner = users[0],
+                SkillsNeeded = [skills["Mobile development"], skills["UX design"], skills["Copywriting"]]
+            },
+            new Project
+            {
+                Title = "FarmGate Local Market",
+                Description = "Create an online market where local farmers can share seasonal produce and students can discover nearby food.",
+                Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(5)),
                 CreatedAt = DateTime.UtcNow.AddDays(-3),
-                Owner = users[0],
-                SkillsNeeded = [skills["Marketing"], skills["Photography & video"]]
+                Owner = users[1],
+                SkillsNeeded = [skills["Web development"], skills["Financial planning"], skills["Data analysis"], skills["Legal advice"]]
             },
             new Project
             {
-                Title = "Accessible Campus Route Map",
-                Description = "Build a student-maintained map of step-free routes, accessible entrances, and quiet study spaces across campus.",
-                Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(45)),
+                Title = "Between Lectures: Student Life Podcast",
+                Description = "Plan a short podcast series about student life, with practical tips, campus stories, and conversations with fellow students.",
+                Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(42)),
                 CreatedAt = DateTime.UtcNow.AddDays(-2),
-                Owner = users[1],
-                SkillsNeeded = [skills["UX design"], skills["Data analysis"]]
+                Owner = users[2],
+                SkillsNeeded = [skills["Copywriting"], skills["Photography & video"], skills["Social media"]]
             },
             new Project
             {
-                Title = "Student Food Lab",
-                Description = "Develop affordable, nutritious recipes with local ingredients and share them through workshops with the campus community.",
-                Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(75)),
+                Title = "ReThread Sustainable Fashion",
+                Description = "Start a student-led clothing swap and repair project that makes second-hand fashion easy, creative, and accessible.",
+                Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(35)),
                 CreatedAt = DateTime.UtcNow.AddDays(-1),
-                Owner = users[0],
-                SkillsNeeded = [skills["Financial planning"], skills["Social media"]]
-            },
-            new Project
-            {
-                Title = "Open-Source Study Buddy",
-                Description = "Create a lightweight study-planning tool that helps students form peer groups and keep track of shared learning goals.",
-                Deadline = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(90)),
-                Owner = users[1],
-                SkillsNeeded = [skills["Web development"], skills["Graphic design"]]
+                Owner = users[3],
+                SkillsNeeded = [skills["Business plan"], skills["Graphic design"], skills["Marketing"]]
             }
         };
 
@@ -104,17 +145,81 @@ public static class DbSeeder
             {
                 Project = projects[0],
                 User = users[1],
-                Skill = skills["Photography & video"],
+                Skill = skills["Web development"],
+                Hours = 12,
+                Message = "Happy to help build the game page!"
+            },
+            new Pledge
+            {
+                Project = projects[0],
+                User = users[2],
+                Skill = skills["Graphic design"],
                 Hours = 8,
-                Message = "I can photograph the garden and document the first harvest."
+                Message = "I can sketch a few character ideas."
+            },
+            new Pledge
+            {
+                Project = projects[0],
+                User = users[3],
+                Skill = skills["Mobile development"],
+                Hours = 10,
+                Message = "I'd love to help make it work on phones."
             },
             new Pledge
             {
                 Project = projects[1],
                 User = users[0],
+                Skill = skills["Marketing"],
+                Hours = 6,
+                Message = "I can help spread the word around campus."
+            },
+            new Pledge
+            {
+                Project = projects[1],
+                User = users[2],
+                Skill = skills["Financial planning"],
+                Hours = 4,
+                Message = "Happy to help work out a simple budget."
+            },
+            new Pledge
+            {
+                Project = projects[2],
+                User = users[0],
+                Skill = skills["Photography & video"],
+                Hours = 10,
+                Message = "I can capture the bands and best moments."
+            },
+            new Pledge
+            {
+                Project = projects[2],
+                User = users[3],
+                Skill = skills["Social media"],
+                Hours = 5,
+                Message = "I can help keep festival updates lively."
+            },
+            new Pledge
+            {
+                Project = projects[3],
+                User = users[1],
+                Skill = skills["Business plan"],
+                Hours = 8,
+                Message = "I can help shape the first business plan."
+            },
+            new Pledge
+            {
+                Project = projects[4],
+                User = users[2],
                 Skill = skills["UX design"],
-                Hours = 12,
-                Message = "I can help test the route map with students and improve the layout."
+                Hours = 3,
+                Message = "I'd be glad to review the student flow."
+            },
+            new Pledge
+            {
+                Project = projects[5],
+                User = users[3],
+                Skill = skills["Data analysis"],
+                Hours = 7,
+                Message = "I can help organize the produce listings."
             });
 
         await dbContext.SaveChangesAsync();
