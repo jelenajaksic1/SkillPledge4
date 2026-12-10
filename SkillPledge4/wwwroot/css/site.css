@@ -198,6 +198,87 @@ main {
   color: var(--bs-success-text-emphasis);
 }
 
+.project-card {
+  height: 100%;
+  border: 1px solid var(--sp-line);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 1rem rgba(20, 33, 61, 0.05);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.project-card:hover,
+.project-card:focus-within {
+  border-color: var(--sp-blue);
+  box-shadow: 0 0.5rem 1.5rem rgba(31, 63, 174, 0.12);
+}
+
+.project-card .card-body {
+  padding: 1.25rem;
+}
+
+.project-card .card-title a {
+  color: var(--sp-ink);
+}
+
+.project-card .card-title a:hover {
+  color: var(--sp-blue);
+}
+
+.clamp-3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--sp-line);
+  border-radius: 999px;
+  color: var(--sp-ink);
+  background: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.skill-chip-covered {
+  border-color: #a3cfbb;
+  color: #0a3622;
+  background: #d1e7dd;
+}
+
+.project-empty-state {
+  padding: 2rem 1.25rem;
+  border: 1px solid var(--sp-line);
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.project-empty-state p {
+  color: var(--bs-secondary-color);
+}
+
+.project-details-card {
+  margin-bottom: 1.5rem;
+}
+
+.hours-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--sp-star);
+  border-radius: 999px;
+  color: var(--sp-ink);
+  background: var(--sp-star-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .form-floating > .form-control-plaintext::placeholder,
 .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
