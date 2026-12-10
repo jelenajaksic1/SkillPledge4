@@ -4,8 +4,14 @@
     ViewData["Title"] = "Post a project";
 }
 
-<h1>Post a project</h1>
-<partial name="_ProjectForm" model="Model" />
+<div class="form-page mx-auto">
+    <h1>Post a project</h1>
+    <div class="project-card project-form-card card">
+        <div class="card-body">
+            <partial name="_ProjectForm" model="Model" />
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

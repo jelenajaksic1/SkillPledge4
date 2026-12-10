@@ -7,7 +7,7 @@
 }
 
 <form asp-action="@formAction" asp-route-id="@routeId" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert"></div>
     <div class="mb-3">
         <label asp-for="Title" class="form-label"></label>
         <input asp-for="Title" class="form-control" />
@@ -37,21 +37,24 @@
     }
     <fieldset class="mb-3">
         <legend class="col-form-label">Skills needed</legend>
-        @foreach (var skill in Model.AvailableSkills)
-        {
-            var skillId = int.Parse(skill.Value!);
-            <div class="form-check">
-                <input class="form-check-input"
-                       type="checkbox"
-                       name="SelectedSkillIds"
-                       value="@skill.Value"
-                       id="skill-@skill.Value"
-                       checked="@(Model.SelectedSkillIds.Contains(skillId) ? "checked" : null)" />
-                <label class="form-check-label" for="skill-@skill.Value">@skill.Text</label>
-            </div>
-        }
+        <p class="form-text mt-0">Tick every skill your project is still missing.</p>
+        <div class="skill-toggle-list d-flex flex-wrap gap-2">
+            @foreach (var skill in Model.AvailableSkills)
+            {
+                var skillId = int.Parse(skill.Value!);
+                <div class="skill-toggle-item">
+                    <input class="btn-check"
+                           type="checkbox"
+                           name="SelectedSkillIds"
+                           value="@skill.Value"
+                           id="skill-@skill.Value"
+                           checked="@(Model.SelectedSkillIds.Contains(skillId) ? "checked" : null)" />
+                    <label class="btn btn-outline-primary skill-toggle" for="skill-@skill.Value">@skill.Text</label>
+                </div>
+            }
+        </div>
         <span asp-validation-for="SelectedSkillIds" class="text-danger"></span>
     </fieldset>
-    <button type="submit" class="btn btn-primary">@(formAction == "Create" ? "Post project" : "Save")</button>
+    <button type="submit" class="btn btn-accent">@(formAction == "Create" ? "Post project" : "Save changes")</button>
     <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
 </form>
