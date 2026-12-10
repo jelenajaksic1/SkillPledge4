@@ -83,7 +83,7 @@ else
                         </div>
                         <p class="card-text text-muted clamp-3">@project.Description</p>
                         <div class="mt-auto">
-                            <p class="small mb-2"><strong>Owner:</strong> @project.Owner.Email</p>
+                            <p class="small mb-2"><strong>Owner:</strong> @project.Owner.PublicName()</p>
                             <p class="small mb-2">
                                 <strong>Deadline:</strong> @project.Deadline.ToString("MMMM d, yyyy")
                                 <partial name="_DeadlineInfo" model="@(project.Deadline.ToDateTime(TimeOnly.MinValue))" />

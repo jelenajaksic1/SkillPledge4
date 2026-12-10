@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = Model.Title;
     var currentUserId = ViewData["CurrentUserId"] as string;
+    var isOwner = ViewData["IsOwner"] as bool? == true;
+    var hasPledged = ViewData["HasPledged"] as bool? == true;
 }
 
 <p><a asp-action="Index">Back to projects</a></p>
@@ -29,7 +31,16 @@
                 <partial name="_DeadlineInfo" model="@(Model.Deadline.ToDateTime(TimeOnly.MinValue))" />
             </dd>
             <dt class="col-sm-3">Project owner</dt>
-            <dd class="col-sm-9">@Model.Owner.Email</dd>
+            <dd class="col-sm-9">
+                @if ((isOwner || hasPledged) && !string.IsNullOrWhiteSpace(Model.Owner.Email))
+                {
+                    <a href="mailto:@Model.Owner.Email">@Model.Owner.Email</a>
+                }
+                else
+                {
+                    @Model.Owner.PublicName()
+                }
+            </dd>
         </dl>
 
         <h2 class="h4 mt-4">Skills needed</h2>
@@ -95,7 +106,17 @@
                                 <td>
                                     <span class="hours-pill">@pledge.Hours hours</span>
                                 </td>
-                                <td>@pledge.User.Email</td>
+                                <td>
+                                    @if ((isOwner || pledge.UserId == currentUserId)
+                                        && !string.IsNullOrWhiteSpace(pledge.User.Email))
+                                    {
+                                        <a href="mailto:@pledge.User.Email">@pledge.User.Email</a>
+                                    }
+                                    else
+                                    {
+                                        @pledge.User.PublicName()
+                                    }
+                                </td>
                                 <td>@pledge.Message</td>
                                 <td>
                                     @if (currentUserId == pledge.UserId)
