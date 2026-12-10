@@ -13,16 +13,41 @@ public class ProjectsController(
     ApplicationDbContext dbContext,
     UserManager<IdentityUser> userManager) : Controller
 {
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search, int? skillId)
     {
-        var projects = await dbContext.Projects
+        search = search?.Trim();
+        IQueryable<Project> query = dbContext.Projects
             .AsNoTracking()
-            .Where(project => project.Status == ProjectStatus.Open)
+            .Where(project => project.Status == ProjectStatus.Open);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(project =>
+                project.Title.Contains(search) || project.Description.Contains(search));
+        }
+
+        if (skillId.HasValue)
+        {
+            query = query.Where(project =>
+                project.SkillsNeeded.Any(skill => skill.Id == skillId.Value));
+        }
+
+        var projects = await query
             .Include(project => project.Owner)
             .Include(project => project.SkillsNeeded)
             .Include(project => project.Pledges)
             .OrderByDescending(project => project.CreatedAt)
             .ToListAsync();
+
+        ViewBag.Search = search;
+        ViewBag.Skills = new SelectList(
+            await dbContext.Skills
+                .AsNoTracking()
+                .OrderBy(skill => skill.Name)
+                .ToListAsync(),
+            nameof(Skill.Id),
+            nameof(Skill.Name),
+            skillId);
 
         return View(projects);
     }
