@@ -2,6 +2,20 @@
 
 @{
     ViewData["Title"] = "Open projects";
+    var searchText = ViewBag.Search as string ?? string.Empty;
+    var selectedSort = ViewBag.Sort as string ?? "newest";
+    var skills = (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Skills;
+    var hasSelectedSkill = skills.Any(skill => skill.Selected);
+    var hasActiveFilters = !string.IsNullOrWhiteSpace(searchText)
+        || hasSelectedSkill
+        || selectedSort != "newest";
+    var sortOptions = new[]
+    {
+        new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem("Newest", "newest"),
+        new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem("Nearest deadline", "deadline"),
+        new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem("Most popular", "popular")
+    };
+    var resultCount = Model.Count();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -19,56 +33,60 @@
     }
 </div>
 
-<form asp-action="Index" method="get" class="row g-2 mb-4">
+<form asp-action="Index" method="get" class="filter-bar mb-4" role="search">
     <div class="col-md-4">
         <label for="search" class="form-label">Search projects</label>
-        <input type="search" id="search" name="search" value="@ViewBag.Search" class="form-control" />
+        <input type="search" id="search" name="search" value="@searchText" placeholder="Title or description" class="form-control" />
     </div>
     <div class="col-md-3">
         <label for="skillId" class="form-label">Skill</label>
         @Html.DropDownList("skillId",
-            (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Skills,
+            skills,
             "All skills",
             new { @class = "form-select" })
     </div>
     <div class="col-md-3">
         <label for="sort" class="form-label">Sort</label>
         <select id="sort" name="sort" class="form-select">
-            @if (ViewBag.Sort == "deadline")
+            @foreach (var sortOption in sortOptions)
             {
-                <option value="newest">Newest</option>
-                <option value="deadline" selected>Nearest deadline</option>
-                <option value="popular">Most popular</option>
-            }
-            else if (ViewBag.Sort == "popular")
-            {
-                <option value="newest">Newest</option>
-                <option value="deadline">Nearest deadline</option>
-                <option value="popular" selected>Most popular</option>
-            }
-            else
-            {
-                <option value="newest" selected>Newest</option>
-                <option value="deadline">Nearest deadline</option>
-                <option value="popular">Most popular</option>
+                <option value="@sortOption.Value" selected="@(sortOption.Value == selectedSort)">@sortOption.Text</option>
             }
         </select>
     </div>
     <div class="col-md-2 d-flex align-items-end gap-2">
         <button type="submit" class="btn btn-primary">Filter</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        @if (hasActiveFilters)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        }
     </div>
 </form>
 
+<p class="text-muted mb-3">@resultCount @(resultCount == 1 ? "project" : "projects")</p>
+
 @if (!Model.Any())
 {
-    <h2 class="text-center">No projects found</h2>
+    <div class="project-empty-state text-center">
+        <h2>No projects found</h2>
+        @if (hasActiveFilters)
+        {
+            <p>Try another word or skill, or clear the filter to see all projects.</p>
+            <a asp-action="Index" class="btn btn-primary">Show all projects</a>
+        }
+        else
+        {
+            <p>Be the first to share an idea and invite others to help.</p>
+            <a asp-action="Create" class="btn btn-accent">Post a project</a>
+        }
+    </div>
 }
 else
 {
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
         @foreach (var project in Model)
         {
+            var pledgedHours = project.TotalHours();
             <div class="col">
                 <article class="project-card card h-100">
                     <div class="card-body d-flex flex-column">
@@ -81,13 +99,9 @@ else
                             </h2>
                             <partial name="_StatusBadge" model="project.Status" />
                         </div>
+                        <p class="small text-muted mb-2">by @project.Owner.PublicName()</p>
                         <p class="card-text text-muted clamp-3">@project.Description</p>
                         <div class="mt-auto">
-                            <p class="small mb-2"><strong>Owner:</strong> @project.Owner.PublicName()</p>
-                            <p class="small mb-2">
-                                <strong>Deadline:</strong> @project.Deadline.ToString("MMMM d, yyyy")
-                                <partial name="_DeadlineInfo" model="project" />
-                            </p>
                             <partial name="_SkillsProgress" model="project" />
                             <div class="d-flex flex-wrap gap-2">
                                 @foreach (var skill in project.SkillsNeeded)
@@ -96,6 +110,16 @@ else
                                     <span class="skill-chip @(isCovered ? "skill-chip-covered" : string.Empty)">
                                         @(isCovered ? "✓ " : "")@skill.Name
                                     </span>
+                                }
+                            </div>
+                            <div class="card-meta mt-3">
+                                <span>
+                                    @project.Deadline.ToString("MMMM d, yyyy")
+                                    <partial name="_DeadlineInfo" model="project" />
+                                </span>
+                                @if (pledgedHours > 0)
+                                {
+                                    <span class="hours-pill">@pledgedHours h</span>
                                 }
                             </div>
                         </div>
