@@ -1,11 +1,17 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SkillPledge4.Data;
 using SkillPledge4.Models;
+using SkillPledge4.ViewModels;
 
 namespace SkillPledge4.Controllers;
 
-public class ProjectsController(ApplicationDbContext dbContext) : Controller
+public class ProjectsController(
+    ApplicationDbContext dbContext,
+    UserManager<IdentityUser> userManager) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -38,5 +44,78 @@ public class ProjectsController(ApplicationDbContext dbContext) : Controller
             .FirstOrDefaultAsync(item => item.Id == id);
 
         return project is null ? NotFound() : View(project);
+    }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Create()
+    {
+        var viewModel = new ProjectFormViewModel();
+        await PopulateAvailableSkillsAsync(viewModel);
+
+        return View(viewModel);
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(ProjectFormViewModel viewModel)
+    {
+        if (viewModel.Deadline is { } deadline && deadline.Date <= DateTime.Today)
+        {
+            ModelState.AddModelError(nameof(viewModel.Deadline), "The deadline must be in the future");
+        }
+
+        if (viewModel.SelectedSkillIds.Count == 0)
+        {
+            ModelState.AddModelError(nameof(viewModel.SelectedSkillIds), "Choose at least one skill");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            await PopulateAvailableSkillsAsync(viewModel);
+            return View(viewModel);
+        }
+
+        var skills = await dbContext.Skills
+            .Where(skill => viewModel.SelectedSkillIds.Contains(skill.Id))
+            .ToListAsync();
+
+        if (skills.Count == 0)
+        {
+            ModelState.AddModelError(nameof(viewModel.SelectedSkillIds), "Choose at least one skill");
+            await PopulateAvailableSkillsAsync(viewModel);
+            return View(viewModel);
+        }
+
+        var owner = await userManager.GetUserAsync(User);
+        if (owner is null)
+        {
+            return Challenge();
+        }
+
+        var project = new Project
+        {
+            Title = viewModel.Title,
+            Description = viewModel.Description,
+            Deadline = DateOnly.FromDateTime(viewModel.Deadline!.Value),
+            Status = ProjectStatus.Open,
+            OwnerId = owner.Id,
+            SkillsNeeded = skills
+        };
+
+        dbContext.Projects.Add(project);
+        await dbContext.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Details), new { id = project.Id });
+    }
+
+    private async Task PopulateAvailableSkillsAsync(ProjectFormViewModel viewModel)
+    {
+        viewModel.AvailableSkills = await dbContext.Skills
+            .AsNoTracking()
+            .OrderBy(skill => skill.Name)
+            .Select(skill => new SelectListItem(skill.Name, skill.Id.ToString()))
+            .ToListAsync();
     }
 }
