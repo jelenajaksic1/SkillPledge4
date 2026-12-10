@@ -47,6 +47,24 @@
         </div>
     }
 
+    @if (Model.Status == ProjectStatus.Open && currentUserId != Model.OwnerId)
+    {
+        if (currentUserId is null)
+        {
+            <a asp-area="Identity"
+               asp-page="/Account/Login"
+               asp-route-returnUrl="@Url.Action("Details", "Projects", new { id = Model.Id })"
+               class="btn btn-primary mt-3">Log in to offer your knowledge</a>
+        }
+        else
+        {
+            <a asp-controller="Pledges"
+               asp-action="Create"
+               asp-route-projectId="@Model.Id"
+               class="btn btn-primary mt-3">Offer</a>
+        }
+    }
+
     <h2 class="h4 mt-4">Pledges</h2>
     @if (Model.Pledges.Count == 0)
     {
@@ -54,21 +72,40 @@
     }
     else
     {
-        <div class="list-group">
-            @foreach (var pledge in Model.Pledges)
-            {
-                <div class="list-group-item">
-                    <div class="d-flex justify-content-between">
-                        <strong>@pledge.Skill.Name</strong>
-                        <span>@pledge.Hours hours</span>
-                    </div>
-                    <div class="small text-muted">Pledged by @pledge.User.Email</div>
-                    @if (!string.IsNullOrWhiteSpace(pledge.Message))
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Skill</th>
+                        <th scope="col">Hours</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Message</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pledge in Model.Pledges)
                     {
-                        <p class="mb-0 mt-2">@pledge.Message</p>
+                        <tr>
+                            <td>@pledge.Skill.Name</td>
+                            <td>@pledge.Hours hours</td>
+                            <td>@pledge.User.Email</td>
+                            <td>@pledge.Message</td>
+                            <td>
+                                @if (currentUserId == pledge.UserId)
+                                {
+                                    <form asp-controller="Pledges" asp-action="Withdraw" method="post">
+                                        <input type="hidden" name="id" value="@pledge.Id" />
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Withdraw this pledge?');">Withdraw</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
                     }
-                </div>
-            }
+                </tbody>
+            </table>
         </div>
     }
 </article>
