@@ -1,0 +1,19 @@
+@model Project
+
+@{
+    var daysLeft = Model.DaysLeft();
+    var deadlineText = daysLeft switch
+    {
+        < 0 => "Deadline passed",
+        0 => "Last day!",
+        1 => "1 day left",
+        _ => $"{daysLeft} days left"
+    };
+    var textClass = daysLeft < 0
+        ? "text-secondary"
+        : daysLeft <= 7
+            ? "text-warning-emphasis"
+            : string.Empty;
+}
+
+<span class="@textClass">@deadlineText</span>

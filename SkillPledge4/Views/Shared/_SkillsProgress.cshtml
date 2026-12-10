@@ -1,0 +1,20 @@
+@model Project
+
+@{
+    var neededSkillCount = Model.SkillsNeeded.Count;
+    var coveredSkillCount = Model.SkillsCoveredCount();
+    var coveragePercentage = Model.SkillsCoveredPercent();
+    var allSkillsCovered = neededSkillCount > 0 && coveredSkillCount == neededSkillCount;
+}
+
+<div class="mb-3">
+    <p class="small mb-1">@coveredSkillCount of @neededSkillCount skills covered</p>
+    <div class="progress" role="progressbar"
+         aria-label="Skills covered"
+         aria-valuenow="@coveragePercentage"
+         aria-valuemin="0"
+         aria-valuemax="100">
+        <div class="progress-bar @(allSkillsCovered ? "bg-success" : "")"
+             style="width: @coveragePercentage%"></div>
+    </div>
+</div>

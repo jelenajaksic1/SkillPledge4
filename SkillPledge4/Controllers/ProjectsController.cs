@@ -13,15 +13,56 @@ public class ProjectsController(
     ApplicationDbContext dbContext,
     UserManager<IdentityUser> userManager) : Controller
 {
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search, int? skillId, string? sort)
     {
-        var projects = await dbContext.Projects
+        search = search?.Trim();
+        sort = sort?.Trim().ToLowerInvariant();
+        if (sort is not ("newest" or "deadline" or "popular"))
+        {
+            sort = "newest";
+        }
+
+        IQueryable<Project> query = dbContext.Projects
             .AsNoTracking()
-            .Where(project => project.Status == ProjectStatus.Open)
+            .Where(project => project.Status == ProjectStatus.Open);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(project =>
+                project.Title.Contains(search) || project.Description.Contains(search));
+        }
+
+        if (skillId.HasValue)
+        {
+            query = query.Where(project =>
+                project.SkillsNeeded.Any(skill => skill.Id == skillId.Value));
+        }
+
+        query = sort switch
+        {
+            "deadline" => query.OrderBy(project => project.Deadline)
+                .ThenByDescending(project => project.CreatedAt),
+            "popular" => query.OrderByDescending(project => project.Pledges.Count)
+                .ThenByDescending(project => project.CreatedAt),
+            _ => query.OrderByDescending(project => project.CreatedAt)
+        };
+
+        var projects = await query
             .Include(project => project.Owner)
             .Include(project => project.SkillsNeeded)
-            .OrderByDescending(project => project.CreatedAt)
+            .Include(project => project.Pledges)
             .ToListAsync();
+
+        ViewBag.Search = search;
+        ViewBag.Sort = sort;
+        ViewBag.Skills = new SelectList(
+            await dbContext.Skills
+                .AsNoTracking()
+                .OrderBy(skill => skill.Name)
+                .ToListAsync(),
+            nameof(Skill.Id),
+            nameof(Skill.Name),
+            skillId);
 
         return View(projects);
     }
@@ -43,9 +84,21 @@ public class ProjectsController(
                 .ThenInclude(pledge => pledge.Skill)
             .FirstOrDefaultAsync(item => item.Id == id);
 
-        ViewData["CurrentUserId"] = userManager.GetUserId(User);
+        if (project is null)
+        {
+            return NotFound();
+        }
 
-        return project is null ? NotFound() : View(project);
+        var currentUserId = userManager.GetUserId(User);
+        var isOwner = currentUserId is not null && project.OwnerId == currentUserId;
+        var hasPledged = currentUserId is not null
+            && project.Pledges.Any(pledge => pledge.UserId == currentUserId);
+
+        ViewData["CurrentUserId"] = currentUserId;
+        ViewData["IsOwner"] = isOwner;
+        ViewData["HasPledged"] = hasPledged;
+
+        return View(project);
     }
 
     [Authorize]

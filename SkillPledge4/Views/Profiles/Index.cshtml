@@ -1,0 +1,86 @@
+@model SkillPledge4.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <h1 class="mb-0">@Model.Name</h1>
+    @if (Model.IsOwnProfile)
+    {
+        <a asp-area="Identity" asp-page="/Account/Manage/Index" class="btn btn-primary">Go to My SkillPledge</a>
+    }
+</div>
+
+<section class="project-card card mb-4" aria-labelledby="profile-summary-title">
+    <div class="card-body">
+        <h2 id="profile-summary-title" class="h4">Skills offered</h2>
+        @if (Model.Skills.Count == 0)
+        {
+            <p class="text-muted">No skills offered yet.</p>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                @foreach (var skill in Model.Skills)
+                {
+                    <span class="skill-chip">@skill</span>
+                }
+            </div>
+        }
+        <h2 class="h4">Total hours pledged</h2>
+        <span class="hours-pill">@Model.TotalHours h</span>
+    </div>
+</section>
+
+<section class="project-card card mb-4" aria-labelledby="backed-projects-title">
+    <div class="card-body">
+        <h2 id="backed-projects-title" class="h4">Projects backed</h2>
+        @if (Model.BackedProjects.Count == 0)
+        {
+            <p class="text-muted mb-0">No projects backed yet.</p>
+        }
+        else
+        {
+            <div class="d-grid gap-3">
+                @foreach (var project in Model.BackedProjects)
+                {
+                    <article>
+                        <h3 class="h5">
+                            <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.ProjectId">@project.Title</a>
+                        </h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var offer in project.Offers)
+                            {
+                                <span class="skill-chip">@offer.SkillName</span>
+                                <span class="hours-pill">@offer.Hours h</span>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<section class="project-card card mb-4" aria-labelledby="owned-projects-title">
+    <div class="card-body">
+        <h2 id="owned-projects-title" class="h4">Projects owned</h2>
+        @if (Model.OwnedProjects.Count == 0)
+        {
+            <p class="text-muted mb-0">No projects owned yet.</p>
+        }
+        else
+        {
+            <div class="d-grid gap-3">
+                @foreach (var project in Model.OwnedProjects)
+                {
+                    <article class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.ProjectId">@project.Title</a>
+                        <partial name="_StatusBadge" model="project.Status" />
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>

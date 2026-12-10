@@ -7,33 +7,59 @@ using System.Diagnostics;
 
 namespace SkillPledge4.Controllers
 {
-    public class HomeController(ApplicationDbContext dbContext) : Controller
+    public class HomeController(ApplicationDbContext context) : Controller
     {
         public async Task<IActionResult> Index()
         {
+            var topHelpers = await context.Pledges
+                .AsNoTracking()
+                .GroupBy(pledge => pledge.UserId)
+                .Select(group => new
+                {
+                    UserId = group.Key,
+                    Hours = group.Sum(pledge => pledge.Hours),
+                    Projects = group.Select(pledge => pledge.ProjectId).Distinct().Count()
+                })
+                .Join(
+                    context.Users.AsNoTracking(),
+                    totals => totals.UserId,
+                    user => user.Id,
+                    (totals, user) => new { User = user, totals.Hours, totals.Projects })
+                .OrderByDescending(helper => helper.Hours)
+                .ThenBy(helper => helper.User.Email == null
+                    ? "A student"
+                    : helper.User.Email.IndexOf("@") > 0
+                        ? helper.User.Email.Substring(0, helper.User.Email.IndexOf("@"))
+                        : "A student")
+                .Take(5)
+                .ToListAsync();
+
             var viewModel = new HomeViewModel
             {
-                OpenProjectCount = await dbContext.Projects
+                OpenProjectCount = await context.Projects
                     .AsNoTracking()
                     .CountAsync(project => project.Status == ProjectStatus.Open),
-                PledgeCount = await dbContext.Pledges
+                PledgeCount = await context.Pledges
                     .AsNoTracking()
                     .CountAsync(),
-                TotalHoursPledged = await dbContext.Pledges
+                TotalHoursPledged = await context.Pledges
                     .AsNoTracking()
                     .SumAsync(pledge => (int?)pledge.Hours) ?? 0,
-                SkillsCoveredCount = await dbContext.Pledges
+                SkillsCoveredCount = await context.Pledges
                     .AsNoTracking()
                     .Select(pledge => pledge.SkillId)
                     .Distinct()
                     .CountAsync(),
-                NewestOpenProjects = await dbContext.Projects
+                NewestOpenProjects = await context.Projects
                     .AsNoTracking()
                     .Where(project => project.Status == ProjectStatus.Open)
                     .OrderByDescending(project => project.CreatedAt)
                     .Take(3)
                     .Include(project => project.SkillsNeeded)
-                    .ToListAsync()
+                    .ToListAsync(),
+                TopHelpers = topHelpers
+                    .Select(helper => new TopHelper(helper.User.PublicName(), helper.Hours, helper.Projects))
+                    .ToList()
             };
 
             return View(viewModel);

@@ -1,12 +1,12 @@
 @model IEnumerable<Project>
 
 @{
-    ViewData["Title"] = "Projects";
+    ViewData["Title"] = "Open projects";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h1>Projects</h1>
+        <h1>Open projects</h1>
         <p class="text-muted mb-0">Find a project where your skills and time can make a difference.</p>
     </div>
     @if (User.Identity?.IsAuthenticated == true)
@@ -19,17 +19,58 @@
     }
 </div>
 
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <label for="search" class="form-label">Search projects</label>
+        <input type="search" id="search" name="search" value="@ViewBag.Search" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label for="skillId" class="form-label">Skill</label>
+        @Html.DropDownList("skillId",
+            (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Skills,
+            "All skills",
+            new { @class = "form-select" })
+    </div>
+    <div class="col-md-3">
+        <label for="sort" class="form-label">Sort</label>
+        <select id="sort" name="sort" class="form-select">
+            @if (ViewBag.Sort == "deadline")
+            {
+                <option value="newest">Newest</option>
+                <option value="deadline" selected>Nearest deadline</option>
+                <option value="popular">Most popular</option>
+            }
+            else if (ViewBag.Sort == "popular")
+            {
+                <option value="newest">Newest</option>
+                <option value="deadline">Nearest deadline</option>
+                <option value="popular" selected>Most popular</option>
+            }
+            else
+            {
+                <option value="newest" selected>Newest</option>
+                <option value="deadline">Nearest deadline</option>
+                <option value="popular">Most popular</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
 @if (!Model.Any())
 {
-    <div class="alert alert-info" role="status">No projects found</div>
+    <h2 class="text-center">No projects found</h2>
 }
 else
 {
-    <div class="row row-cols-1 row-cols-md-2 g-4">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
         @foreach (var project in Model)
         {
             <div class="col">
-                <article class="card h-100 shadow-sm">
+                <article class="project-card card h-100">
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                             <h2 class="h5 card-title mb-0">
@@ -40,14 +81,21 @@ else
                             </h2>
                             <partial name="_StatusBadge" model="project.Status" />
                         </div>
-                        <p class="card-text text-muted">@project.Description</p>
+                        <p class="card-text text-muted clamp-3">@project.Description</p>
                         <div class="mt-auto">
-                            <p class="small mb-2"><strong>Owner:</strong> @project.Owner.Email</p>
-                            <p class="small mb-2"><strong>Deadline:</strong> @project.Deadline.ToString("MMMM d, yyyy")</p>
+                            <p class="small mb-2"><strong>Owner:</strong> @project.Owner.PublicName()</p>
+                            <p class="small mb-2">
+                                <strong>Deadline:</strong> @project.Deadline.ToString("MMMM d, yyyy")
+                                <partial name="_DeadlineInfo" model="project" />
+                            </p>
+                            <partial name="_SkillsProgress" model="project" />
                             <div class="d-flex flex-wrap gap-2">
                                 @foreach (var skill in project.SkillsNeeded)
                                 {
-                                    <span class="badge text-bg-light border">@skill.Name</span>
+                                    var isCovered = project.IsSkillCovered(skill.Id);
+                                    <span class="skill-chip @(isCovered ? "skill-chip-covered" : string.Empty)">
+                                        @(isCovered ? "✓ " : "")@skill.Name
+                                    </span>
                                 }
                             </div>
                         </div>
