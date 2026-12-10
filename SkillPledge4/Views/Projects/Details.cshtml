@@ -10,151 +10,116 @@
         .Where(pledge => pledge.Status != PledgeStatus.Declined
             || isOwner
             || pledge.UserId == currentUserId)
+        .OrderByDescending(pledge => pledge.CreatedAt)
         .ToList();
+    var acceptedPledges = Model.Pledges
+        .Where(pledge => pledge.Status == PledgeStatus.Accepted)
+        .ToList();
+    var pledgedHours = acceptedPledges.Sum(pledge => pledge.Hours);
+    var helperCount = acceptedPledges.Select(pledge => pledge.UserId).Distinct().Count();
 }
 
-<p><a asp-action="Index">Back to projects</a></p>
+<p><a asp-action="Index" class="back-link">← Back to projects</a></p>
 
-<article class="project-card project-details-card card">
-    <div class="card-body">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-            <h1>@Model.Title</h1>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <partial name="_StatusBadge" model="Model.Status" />
-                <div class="project-share-actions d-flex flex-wrap align-items-center gap-2">
-                    <button type="button"
-                            class="btn btn-outline-primary"
-                            data-copy-project-link
-                            data-share-url="@shareUrl"
-                            data-share-title="@Model.Title"
-                            aria-live="polite"
-                            aria-atomic="true">Copy link</button>
-                    <button type="button"
-                            class="btn btn-primary"
-                            data-share-project
-                            data-share-url="@shareUrl"
-                            data-share-title="@Model.Title"
-                            hidden>Share</button>
-                    <input type="text"
-                           class="form-control project-share-fallback"
-                           data-share-fallback
-                           aria-label="Project link to copy"
-                           readonly
-                           hidden />
+<div class="row g-4">
+    <div class="col-lg-8">
+        <article class="project-card project-details-card card mb-4">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <partial name="_StatusBadge" model="Model.Status" />
+                        <span class="text-muted">
+                            Deadline: @Model.Deadline.ToString("MMMM d, yyyy")
+                            <partial name="_DeadlineInfo" model="Model" />
+                        </span>
+                    </div>
+                    <div class="project-share-actions d-flex flex-wrap align-items-center gap-2">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                data-copy-project-link
+                                data-share-url="@shareUrl"
+                                data-share-title="@Model.Title"
+                                aria-live="polite"
+                                aria-atomic="true">Copy link</button>
+                        <button type="button"
+                                class="btn btn-sm btn-primary"
+                                data-share-project
+                                data-share-url="@shareUrl"
+                                data-share-title="@Model.Title"
+                                hidden>Share</button>
+                        <input type="text"
+                               class="form-control project-share-fallback"
+                               data-share-fallback
+                               aria-label="Project link to copy"
+                               readonly
+                               hidden />
+                    </div>
                 </div>
-                @if (currentUserId == Model.OwnerId)
+
+                <h1>@Model.Title</h1>
+                <p class="project-description">@Model.Description</p>
+
+                <h2 class="h4 mt-4">Skills needed</h2>
+                @if (Model.SkillsNeeded.Count == 0)
                 {
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
-                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+                    <p class="text-muted">No specific skills have been listed yet.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var skill in Model.SkillsNeeded)
+                        {
+                            var isCovered = Model.IsSkillCovered(skill.Id);
+                            <span class="skill-chip @(isCovered ? "skill-chip-covered" : string.Empty)">
+                                @(isCovered ? "✓ " : "")@skill.Name
+                            </span>
+                        }
+                    </div>
                 }
             </div>
-        </div>
+        </article>
 
-        <p class="lead">@Model.Description</p>
-        <dl class="row">
-            <dt class="col-sm-3">Deadline</dt>
-            <dd class="col-sm-9">
-                @Model.Deadline.ToString("MMMM d, yyyy")
-                <partial name="_DeadlineInfo" model="Model" />
-            </dd>
-            <dt class="col-sm-3">Project owner</dt>
-            <dd class="col-sm-9">
-                <a asp-controller="Profiles" asp-action="Index" asp-route-id="@Model.OwnerId">@Model.Owner.PublicName()</a>
-                @if ((isOwner || hasPledged) && !string.IsNullOrWhiteSpace(Model.Owner.Email))
+        <section class="project-card card" aria-labelledby="pledges-title">
+            <div class="card-body">
+                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+                    <h2 id="pledges-title" class="h4 mb-0">Pledges</h2>
+                    <span class="text-muted small">@visiblePledges.Count @(visiblePledges.Count == 1 ? "pledge" : "pledges")</span>
+                </div>
+
+                @if (visiblePledges.Count == 0)
                 {
-                    <span> · <a href="mailto:@Model.Owner.Email">@Model.Owner.Email</a></span>
+                    <p class="text-muted mb-0">No pledges yet. Be the first to offer your knowledge.</p>
                 }
-            </dd>
-        </dl>
-
-        <h2 class="h4 mt-4">Skills needed</h2>
-        <partial name="_SkillsProgress" model="Model" />
-        @if (Model.SkillsNeeded.Count == 0)
-        {
-            <p class="text-muted">No specific skills have been listed yet.</p>
-        }
-        else
-        {
-            <div class="d-flex flex-wrap gap-2">
-                @foreach (var skill in Model.SkillsNeeded)
+                else
                 {
-                    var isCovered = Model.IsSkillCovered(skill.Id);
-                    <span class="skill-chip @(isCovered ? "skill-chip-covered" : string.Empty)">
-                        @(isCovered ? "✓ " : "")@skill.Name
-                    </span>
-                }
-            </div>
-        }
-
-        @if (Model.IsDeadlinePassed())
-        {
-            <p class="text-danger mt-3">The deadline has passed</p>
-        }
-        else if (Model.AcceptsPledges() && currentUserId != Model.OwnerId)
-        {
-            if (currentUserId is null)
-            {
-                <a asp-area="Identity"
-                   asp-page="/Account/Login"
-                   asp-route-returnUrl="@Url.Action("Details", "Projects", new { id = Model.Id })"
-                   class="btn btn-primary mt-3">Log in to offer your knowledge</a>
-            }
-            else
-            {
-                <a asp-controller="Pledges"
-                   asp-action="Create"
-                   asp-route-projectId="@Model.Id"
-                   class="btn btn-primary mt-3">Offer</a>
-            }
-        }
-
-        <h2 class="h4 mt-4">Pledges</h2>
-        @if (visiblePledges.Count == 0)
-        {
-            <p class="text-muted">@(Model.Pledges.Count == 0 ? "No pledges yet." : "No pledges to show.")</p>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead>
-                        <tr>
-                            <th scope="col">Skill</th>
-                            <th scope="col">Hours</th>
-                            <th scope="col">Student</th>
-                            <th scope="col">Message</th>
-                            <th scope="col">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                    <ul class="pledge-list">
                         @foreach (var pledge in visiblePledges)
                         {
-                            <tr class="@(pledge.Status == PledgeStatus.Pending ? "table-secondary" : string.Empty)">
-                                <td>
-                                    @pledge.Skill.Name
-                                    @if (pledge.Status == PledgeStatus.Pending)
-                                    {
-                                        <span class="badge text-bg-secondary">Pending</span>
-                                    }
-                                    else if (pledge.Status == PledgeStatus.Declined)
-                                    {
-                                        <span class="badge text-bg-danger">Declined</span>
-                                    }
-                                </td>
-                                <td>
-                                    <span class="hours-pill">@pledge.Hours hours</span>
-                                </td>
-                                <td>
-                                    <a asp-controller="Profiles" asp-action="Index" asp-route-id="@pledge.UserId">@pledge.User.PublicName()</a>
-                                    @if ((isOwner || pledge.UserId == currentUserId)
-                                        && !string.IsNullOrWhiteSpace(pledge.User.Email))
-                                    {
-                                        <span> · <a href="mailto:@pledge.User.Email">@pledge.User.Email</a></span>
-                                    }
-                                </td>
-                                <td>@pledge.Message</td>
-                                <td>
-                                    <div class="d-flex flex-wrap gap-2">
+                            <li class="pledge-item @(pledge.Status == PledgeStatus.Pending ? "pledge-item-pending" : string.Empty)">
+                                <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="fw-semibold mb-1">
+                                            @pledge.Skill.Name
+                                            @if (pledge.Status == PledgeStatus.Pending)
+                                            {
+                                                <span class="badge text-bg-secondary">Pending</span>
+                                            }
+                                            else if (pledge.Status == PledgeStatus.Declined)
+                                            {
+                                                <span class="badge text-bg-danger">Declined</span>
+                                            }
+                                        </p>
+                                        <p class="small text-muted mb-0">
+                                            <a asp-controller="Profiles" asp-action="Index" asp-route-id="@pledge.UserId">@pledge.User.PublicName()</a>
+                                            @if ((isOwner || pledge.UserId == currentUserId)
+                                                && !string.IsNullOrWhiteSpace(pledge.User.Email))
+                                            {
+                                                <span> · <a href="mailto:@pledge.User.Email">@pledge.User.Email</a></span>
+                                            }
+                                        </p>
+                                    </div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <span class="hours-pill">@pledge.Hours hours</span>
                                         @if (isOwner && pledge.Status == PledgeStatus.Pending)
                                         {
                                             <form asp-controller="Pledges" asp-action="Accept" method="post">
@@ -176,12 +141,84 @@
                                             </form>
                                         }
                                     </div>
-                                </td>
-                            </tr>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(pledge.Message))
+                                {
+                                    <p class="pledge-message mt-3 mb-0">@pledge.Message</p>
+                                }
+                            </li>
                         }
-                    </tbody>
-                </table>
+                    </ul>
+                }
             </div>
-        }
+        </section>
     </div>
-</article>
+
+    <aside class="col-lg-4">
+        <div class="project-sidebar">
+            <section class="project-card card" aria-label="Project progress and actions">
+                <div class="card-body">
+                    <partial name="_SkillsProgress" model="Model" />
+
+                    <div class="sidebar-stats">
+                        <div>
+                            <span class="sidebar-stat-number">@pledgedHours</span>
+                            <span class="sidebar-stat-label">hours pledged</span>
+                        </div>
+                        <div>
+                            <span class="sidebar-stat-number">@helperCount</span>
+                            <span class="sidebar-stat-label">helpers</span>
+                        </div>
+                    </div>
+
+                    @if (Model.AcceptsPledges() && !isOwner)
+                    {
+                        if (currentUserId is null)
+                        {
+                            <a asp-area="Identity"
+                               asp-page="/Account/Login"
+                               asp-route-returnUrl="@Url.Action("Details", "Projects", new { id = Model.Id })"
+                               class="btn btn-accent btn-lg w-100">Log in to offer your knowledge</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Pledges"
+                               asp-action="Create"
+                               asp-route-projectId="@Model.Id"
+                               class="btn btn-accent btn-lg w-100">Offer your knowledge</a>
+                        }
+                    }
+                    else if (!Model.AcceptsPledges())
+                    {
+                        <p class="text-muted mb-0">This project no longer accepts new pledges.</p>
+                    }
+
+                    <dl class="sidebar-facts mb-0">
+                        <div>
+                            <dt>Deadline</dt>
+                            <dd>@Model.Deadline.ToString("MMMM d, yyyy")</dd>
+                        </div>
+                        <div>
+                            <dt>Project owner</dt>
+                            <dd>
+                                <a asp-controller="Profiles" asp-action="Index" asp-route-id="@Model.OwnerId">@Model.Owner.PublicName()</a>
+                                @if ((isOwner || hasPledged) && !string.IsNullOrWhiteSpace(Model.Owner.Email))
+                                {
+                                    <span class="d-block small"><a href="mailto:@Model.Owner.Email">@Model.Owner.Email</a></span>
+                                }
+                            </dd>
+                        </div>
+                    </dl>
+
+                    @if (isOwner)
+                    {
+                        <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary flex-grow-1">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger flex-grow-1">Delete</a>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+    </aside>
+</div>
