@@ -6,7 +6,7 @@ SkillPledge is a student-powered crowdfunding app where people back project idea
 
 ## 2. Features
 
-The features below describe the current code, not mockups. No prototype or wireframe files were found in the repository. The test guide identifies US1–US4 and US7; the repository does not document the original story mapping for pledges or profiles, and a personal dashboard is not implemented.
+The features below describe the current code, not mockups. No prototype or wireframe files were found in the repository. The test guide identifies US1–US4, US7, and the agreed US8 dashboard scope; the repository does not document the original story mapping for pledges or profiles.
 
 - **US1 — Account access:** Register, log in, and log out with ASP.NET Core Identity. Email confirmation is not required.
 - **US2 — Create projects:** Signed-in students can post projects with a description, deadline, and required skills.
@@ -15,7 +15,7 @@ The features below describe the current code, not mockups. No prototype or wiref
 - **US5 — Story mapping unverified:** The app supports offering a needed skill and hours to an open project; owners can accept or decline offers, and pledgers can withdraw them.
 - **US6 — Story mapping unverified:** Public student profiles show accepted contributions, skills, hours, backed projects, and owned projects.
 - **US7 — Search and filter:** Search open projects, filter by skill, and sort by newest, nearest deadline, or popularity.
-- **US8 — Personal dashboard not implemented:** The home page shows aggregate activity, newest open projects, and top helpers; there is no personal dashboard page in the current code.
+- **US8 — Personal dashboard:** On their own profile, signed-in students can see their owned projects and all pledges they made with each pledge's status. Public profiles continue to show accepted contributions.
 
 ## 3. Screens
 
@@ -71,7 +71,7 @@ The Development seeder creates these fictional demo accounts. Use the value stor
 - `nia.sol@skillpledge.test`
 - `orin.wren@skillpledge.test`
 
-The account examples in [`TESTING.md`](TESTING.md) predate the current seed data; the addresses above match `Data/DbSeeder.cs`.
+The addresses above match the current seed data in `Data/DbSeeder.cs`; [`TESTING.md`](TESTING.md) uses these accounts for manual checks.
 
 ## 6. Testing
 

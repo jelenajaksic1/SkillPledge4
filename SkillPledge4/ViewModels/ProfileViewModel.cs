@@ -14,6 +14,8 @@ public class ProfileViewModel
 
     public List<ProfileOwnedProjectViewModel> OwnedProjects { get; init; } = [];
 
+    public List<ProfilePledgeViewModel> MyPledges { get; init; } = [];
+
     public bool IsOwnProfile { get; init; }
 }
 
@@ -25,3 +27,10 @@ public record ProfileBackedProjectViewModel(
 public record ProfileOfferViewModel(string SkillName, int Hours);
 
 public record ProfileOwnedProjectViewModel(int ProjectId, string Title, ProjectStatus Status);
+
+public record ProfilePledgeViewModel(
+    int ProjectId,
+    string ProjectTitle,
+    string SkillName,
+    int Hours,
+    PledgeStatus Status);

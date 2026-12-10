@@ -9,12 +9,14 @@ dotnet user-secrets set "DemoUsers:Password" "<choose-a-password>" --project .\S
 dotnet run --project .\SkillPledge4\SkillPledge4.csproj --launch-profile https
 ```
 
-In Development, startup applies EF Core migrations and seeds demo data. The demo accounts share the password value stored in the `DemoUsers:Password` user secret:
+The `http` and `https` launch profiles set `ASPNETCORE_ENVIRONMENT` to `Development`. In Development, startup applies EF Core migrations and seeds demo data. The demo accounts share the password value stored in the `DemoUsers:Password` user secret:
 
 | Demo account | Password |
 |---|---|
-| `alex.student@example.com` | The value you set for `DemoUsers:Password` |
-| `sam.student@example.com` | The value you set for `DemoUsers:Password` |
+| `avery.vale@skillpledge.test` | The value you set for `DemoUsers:Password` |
+| `milo.fern@skillpledge.test` | The value you set for `DemoUsers:Password` |
+| `nia.sol@skillpledge.test` | The value you set for `DemoUsers:Password` |
+| `orin.wren@skillpledge.test` | The value you set for `DemoUsers:Password` |
 
 No demo password is hard-coded in the repository. Keep the password in user secrets, not in a source file. The seeder does not replace an existing demo account's password. To reset all local demo data, stop the app, confirm that the configured connection points to your development database, and drop that database:
 
@@ -31,7 +33,7 @@ The repository history identifies US1 as login work. The exact acceptance-criter
 
 | ID | Steps | Expected result | Result | Issue |
 |---|---|---|---|---|
-| T01 | Open **Log in**, enter `alex.student@example.com` and the configured demo password, then submit. | The account signs in and the navigation shows the signed-in account menu. |  |  |
+| T01 | Open **Log in**, enter `avery.vale@skillpledge.test` and the configured demo password, then submit. | The account signs in and the navigation shows the signed-in account menu. |  |  |
 | T02 | Sign out, then try to sign in with a demo email and an incorrect password. | Sign-in is rejected and an error is shown; the account remains signed out. |  |  |
 | T03 | While signed out, open `/Projects/Create`. | The protected page requires sign-in and displays the Identity login page. |  |  |
 
@@ -41,7 +43,7 @@ The repository history identifies US2 as project creation. Creation is available
 
 | ID | Steps | Expected result | Result | Issue |
 |---|---|---|---|---|
-| T04 | Sign in as Alex. Open **Post a project**. Enter a title, description, future deadline, and at least one skill; submit. | The project is created as Open and its details page displays the submitted information and selected skills. |  |  |
+| T04 | Sign in as Avery. Open **Post a project**. Enter a title, description, future deadline, and at least one skill; submit. | The project is created as Open and its details page displays the submitted information and selected skills. |  |  |
 | T05 | On **Post a project**, leave the title and description blank and submit. | Required-field validation is shown and no project is created. |  |  |
 | T06 | Submit a project with today's date or a past deadline. | Deadline validation says it must be in the future; no project is created. |  |  |
 | T07 | Submit a project without selecting any skill. | Skill validation asks for at least one skill; no project is created. |  |  |
@@ -82,6 +84,16 @@ The repository history identifies US7 as project search and sorting. These contr
 | T21 | Set `skillId` to a number that is not a seeded skill ID in the `/Projects` query string. | No projects match and the page displays **No projects found**. |  |  |
 | T22 | Open `/Projects?sort=not-a-sort`. | The unsupported sort value falls back to **Newest**. |  |  |
 
+## US8 — Personal dashboard
+
+The dashboard uses the signed-in user's existing profile page. Complete pledge statuses are visible only on that user's own profile; public profiles retain accepted contributions only.
+
+| ID | Steps | Expected result | Result | Issue |
+|---|---|---|---|---|
+| T37 | Sign in as a user with seeded pledges, open a project with one of your pledges, and select your name to open your profile. | The profile lists your owned projects with project statuses and all pledges you made with each pledge's project, skill, hours, and status. |  |  |
+| T38 | As a project owner, accept or decline one of that user's pending pledges. Sign back in as the pledger and reopen your profile. | The pledge's displayed status reflects the owner's decision. |  |  |
+| T39 | While signed in as a different user, open a public profile from a pledge link. | The profile shows its existing public information and accepted contributions, but no private **My pledges** list or pending/declined pledge statuses. |  |  |
+
 ## Pledges — Offer and withdraw a skill
 
 Pledge creation and withdrawal are implemented in code, but no repository backlog item assigns them a US number. Use an open project owned by the other demo account.
@@ -103,8 +115,8 @@ The home page calculates and displays up to five users with pledges, ordered by 
 
 | ID | Steps | Expected result | Result | Issue |
 |---|---|---|---|---|
-| T31 | After a clean database reset and app startup, open the home page. | **Top helpers** lists Alex before Sam (12 hours before 8 hours) and shows each helper's project count. |  |  |
-| T32 | Sign in as Alex and Sam in turn and withdraw each seeded pledge. Return to the home page. | The empty state says **No pledges yet** and offers a **Browse projects** link. |  |  |
+| T31 | After a clean database reset and app startup, open the home page. | **Top helpers** lists Nia before Orin (11 accepted hours across two projects before 10 hours across one project) and shows each helper's project count. |  |  |
+| T32 | Sign in as each demo account with seeded pledges and withdraw that account's own seeded pledges. Return to the home page. | The empty state says **No pledges yet** and offers a **Browse projects** link. |  |  |
 | T33 | Register a new account without making a pledge, then open the home page. | The account is not listed among top helpers. |  |  |
 
 ## Project details — Share a link
@@ -119,6 +131,6 @@ Project details include clipboard-copy behavior and a Web Share button when the 
 
 ## Gaps—not tests
 
-- The tracked repository contains no US1–US8 backlog document or acceptance-criteria text. Commit history identifies US1, US2, US3, US4, and US7 labels, but not their full criteria.
-- No story definition or acceptance criteria for US5, US6, or US8 could be identified in the repository. Although the code includes pledge flows, top helpers, and project sharing, their story-number mapping cannot be verified.
+- The tracked repository contains no US1–US8 backlog document or full acceptance-criteria text. Commit history identifies US1, US2, US3, US4, and US7 labels, but not their full criteria.
+- US8 is covered here according to the agreed scope: the signed-in user can see owned projects and all their pledges with statuses on their own profile. The original story mapping for US5, US6, and the remaining pledge, profile, and sharing behaviors is not documented in the repository.
 - No additional executable tests are listed for unspecified or unimplemented behavior; the cases above cover only behavior supported by the current branch's code and UI.

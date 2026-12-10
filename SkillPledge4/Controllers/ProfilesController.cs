@@ -29,12 +29,25 @@ public class ProfilesController(
             return NotFound();
         }
 
-        var pledges = await dbContext.Pledges
+        var isOwnProfile = userManager.GetUserId(User) == user.Id;
+        var pledgesQuery = dbContext.Pledges
             .AsNoTracking()
-            .Where(pledge => pledge.UserId == id && pledge.Status == PledgeStatus.Accepted)
+            .Where(pledge => pledge.UserId == id);
+
+        if (!isOwnProfile)
+        {
+            pledgesQuery = pledgesQuery.Where(pledge => pledge.Status == PledgeStatus.Accepted);
+        }
+
+        var pledges = await pledgesQuery
             .Include(pledge => pledge.Skill)
             .Include(pledge => pledge.Project)
+            .OrderByDescending(pledge => pledge.CreatedAt)
             .ToListAsync();
+
+        var acceptedPledges = pledges
+            .Where(pledge => pledge.Status == PledgeStatus.Accepted)
+            .ToList();
 
         var ownedProjects = await dbContext.Projects
             .AsNoTracking()
@@ -42,7 +55,7 @@ public class ProfilesController(
             .OrderBy(project => project.Title)
             .ToListAsync();
 
-        var backedProjects = pledges
+        var backedProjects = acceptedPledges
             .GroupBy(pledge => pledge.ProjectId)
             .OrderBy(group => group.First().Project.Title)
             .Select(group => new ProfileBackedProjectViewModel(
@@ -56,17 +69,25 @@ public class ProfilesController(
         var viewModel = new ProfileViewModel
         {
             Name = user.PublicName(),
-            Skills = pledges
+            Skills = acceptedPledges
                 .GroupBy(pledge => pledge.SkillId)
                 .Select(group => group.First().Skill.Name)
                 .OrderBy(name => name)
                 .ToList(),
-            TotalHours = pledges.Sum(pledge => pledge.Hours),
+            TotalHours = acceptedPledges.Sum(pledge => pledge.Hours),
             BackedProjects = backedProjects,
             OwnedProjects = ownedProjects
                 .Select(project => new ProfileOwnedProjectViewModel(project.Id, project.Title, project.Status))
                 .ToList(),
-            IsOwnProfile = userManager.GetUserId(User) == user.Id
+            MyPledges = isOwnProfile
+                ? pledges.Select(pledge => new ProfilePledgeViewModel(
+                    pledge.ProjectId,
+                    pledge.Project.Title,
+                    pledge.Skill.Name,
+                    pledge.Hours,
+                    pledge.Status)).ToList()
+                : [],
+            IsOwnProfile = isOwnProfile
         };
 
         return View(viewModel);
