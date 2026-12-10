@@ -1,6 +1,12 @@
 @model ProjectFormViewModel
 
-<form asp-action="Create" method="post">
+@{
+    var formAction = ViewData["FormAction"] as string ?? "Create";
+    var showStatus = ViewData["ShowStatus"] as bool? == true;
+    int? routeId = formAction == "Edit" ? Model.Id : null;
+}
+
+<form asp-action="@formAction" asp-route-id="@routeId" method="post">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
         <label asp-for="Title" class="form-label"></label>
@@ -17,6 +23,18 @@
         <input asp-for="Deadline" type="date" class="form-control" />
         <span asp-validation-for="Deadline" class="text-danger"></span>
     </div>
+    @if (showStatus)
+    {
+        <div class="mb-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select">
+                <option value="@ProjectStatus.Open">Open</option>
+                <option value="@ProjectStatus.InProgress">In progress</option>
+                <option value="@ProjectStatus.Completed">Completed</option>
+            </select>
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+    }
     <fieldset class="mb-3">
         <legend class="col-form-label">Skills needed</legend>
         @foreach (var skill in Model.AvailableSkills)
@@ -34,6 +52,6 @@
         }
         <span asp-validation-for="SelectedSkillIds" class="text-danger"></span>
     </fieldset>
-    <button type="submit" class="btn btn-primary">Post project</button>
+    <button type="submit" class="btn btn-primary">@(formAction == "Create" ? "Post project" : "Save")</button>
     <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
 </form>
