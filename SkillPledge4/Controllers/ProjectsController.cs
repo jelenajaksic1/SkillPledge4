@@ -69,9 +69,21 @@ public class ProjectsController(
                 .ThenInclude(pledge => pledge.Skill)
             .FirstOrDefaultAsync(item => item.Id == id);
 
-        ViewData["CurrentUserId"] = userManager.GetUserId(User);
+        if (project is null)
+        {
+            return NotFound();
+        }
 
-        return project is null ? NotFound() : View(project);
+        var currentUserId = userManager.GetUserId(User);
+        var isOwner = currentUserId is not null && project.OwnerId == currentUserId;
+        var hasPledged = currentUserId is not null
+            && project.Pledges.Any(pledge => pledge.UserId == currentUserId);
+
+        ViewData["CurrentUserId"] = currentUserId;
+        ViewData["IsOwner"] = isOwner;
+        ViewData["HasPledged"] = hasPledged;
+
+        return View(project);
     }
 
     [Authorize]
