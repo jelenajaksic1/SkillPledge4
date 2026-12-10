@@ -1,0 +1,12 @@
+@model ProjectStatus
+
+@{
+    var (label, style) = Model switch
+    {
+        ProjectStatus.InProgress => ("In progress", "text-bg-warning"),
+        ProjectStatus.Completed => ("Completed", "text-bg-success"),
+        _ => ("Open", "text-bg-primary")
+    };
+}
+
+<span class="badge @style">@label</span>
