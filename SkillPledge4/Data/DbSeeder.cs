@@ -29,11 +29,6 @@ public static class DbSeeder
 
         await dbContext.Database.MigrateAsync();
 
-        if (await dbContext.Projects.AnyAsync())
-        {
-            return;
-        }
-
         if (string.IsNullOrWhiteSpace(demoPassword))
         {
             throw new InvalidOperationException(
@@ -45,6 +40,11 @@ public static class DbSeeder
             await GetOrCreateDemoUserAsync(userManager, "alex.student@example.com", demoPassword),
             await GetOrCreateDemoUserAsync(userManager, "sam.student@example.com", demoPassword)
         };
+
+        if (await dbContext.Projects.AnyAsync())
+        {
+            return;
+        }
 
         var skills = await dbContext.Skills.ToDictionaryAsync(skill => skill.Name);
         foreach (var name in SkillNames)
