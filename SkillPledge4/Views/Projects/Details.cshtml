@@ -29,6 +29,7 @@
     </dl>
 
     <h2 class="h4 mt-4">Skills needed</h2>
+    <partial name="_SkillsProgress" model="Model" />
     @if (Model.SkillsNeeded.Count == 0)
     {
         <p class="text-muted">No specific skills have been listed yet.</p>
@@ -38,7 +39,10 @@
         <div class="d-flex flex-wrap gap-2">
             @foreach (var skill in Model.SkillsNeeded)
             {
-                <span class="badge text-bg-light border">@skill.Name</span>
+                var isCovered = Model.Pledges.Any(pledge => pledge.SkillId == skill.Id);
+                <span class="badge @(isCovered ? "skill-chip-covered" : "text-bg-light border")">
+                    @(isCovered ? "✓ " : "")@skill.Name
+                </span>
             }
         </div>
     }

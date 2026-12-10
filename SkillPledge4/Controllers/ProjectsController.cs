@@ -20,6 +20,7 @@ public class ProjectsController(
             .Where(project => project.Status == ProjectStatus.Open)
             .Include(project => project.Owner)
             .Include(project => project.SkillsNeeded)
+            .Include(project => project.Pledges)
             .OrderByDescending(project => project.CreatedAt)
             .ToListAsync();
 
