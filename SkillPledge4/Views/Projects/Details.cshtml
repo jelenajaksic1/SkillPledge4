@@ -7,108 +7,112 @@
 
 <p><a asp-action="Index">Back to projects</a></p>
 
-<article>
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-        <h1>@Model.Title</h1>
-        <div class="d-flex align-items-center gap-2">
-            <partial name="_StatusBadge" model="Model.Status" />
-            @if (currentUserId == Model.OwnerId)
-            {
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
-                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
-            }
+<article class="project-card project-details-card card">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <h1>@Model.Title</h1>
+            <div class="d-flex align-items-center gap-2">
+                <partial name="_StatusBadge" model="Model.Status" />
+                @if (currentUserId == Model.OwnerId)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+                }
+            </div>
         </div>
-    </div>
 
-    <p class="lead">@Model.Description</p>
-    <dl class="row">
-        <dt class="col-sm-3">Deadline</dt>
-        <dd class="col-sm-9">
-            @Model.Deadline.ToString("MMMM d, yyyy")
-            <partial name="_DeadlineInfo" model="@(Model.Deadline.ToDateTime(TimeOnly.MinValue))" />
-        </dd>
-        <dt class="col-sm-3">Project owner</dt>
-        <dd class="col-sm-9">@Model.Owner.Email</dd>
-    </dl>
+        <p class="lead">@Model.Description</p>
+        <dl class="row">
+            <dt class="col-sm-3">Deadline</dt>
+            <dd class="col-sm-9">
+                @Model.Deadline.ToString("MMMM d, yyyy")
+                <partial name="_DeadlineInfo" model="@(Model.Deadline.ToDateTime(TimeOnly.MinValue))" />
+            </dd>
+            <dt class="col-sm-3">Project owner</dt>
+            <dd class="col-sm-9">@Model.Owner.Email</dd>
+        </dl>
 
-    <h2 class="h4 mt-4">Skills needed</h2>
-    <partial name="_SkillsProgress" model="Model" />
-    @if (Model.SkillsNeeded.Count == 0)
-    {
-        <p class="text-muted">No specific skills have been listed yet.</p>
-    }
-    else
-    {
-        <div class="d-flex flex-wrap gap-2">
-            @foreach (var skill in Model.SkillsNeeded)
-            {
-                var isCovered = Model.Pledges.Any(pledge => pledge.SkillId == skill.Id);
-                <span class="badge @(isCovered ? "skill-chip-covered" : "text-bg-light border")">
-                    @(isCovered ? "✓ " : "")@skill.Name
-                </span>
-            }
-        </div>
-    }
-
-    @if (Model.Status == ProjectStatus.Open && currentUserId != Model.OwnerId)
-    {
-        if (currentUserId is null)
+        <h2 class="h4 mt-4">Skills needed</h2>
+        <partial name="_SkillsProgress" model="Model" />
+        @if (Model.SkillsNeeded.Count == 0)
         {
-            <a asp-area="Identity"
-               asp-page="/Account/Login"
-               asp-route-returnUrl="@Url.Action("Details", "Projects", new { id = Model.Id })"
-               class="btn btn-primary mt-3">Log in to offer your knowledge</a>
+            <p class="text-muted">No specific skills have been listed yet.</p>
         }
         else
         {
-            <a asp-controller="Pledges"
-               asp-action="Create"
-               asp-route-projectId="@Model.Id"
-               class="btn btn-primary mt-3">Offer</a>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var skill in Model.SkillsNeeded)
+                {
+                    var isCovered = Model.Pledges.Any(pledge => pledge.SkillId == skill.Id);
+                    <span class="skill-chip @(isCovered ? "skill-chip-covered" : string.Empty)">
+                        @(isCovered ? "✓ " : "")@skill.Name
+                    </span>
+                }
+            </div>
         }
-    }
 
-    <h2 class="h4 mt-4">Pledges</h2>
-    @if (Model.Pledges.Count == 0)
-    {
-        <p class="text-muted">No pledges yet.</p>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">Skill</th>
-                        <th scope="col">Hours</th>
-                        <th scope="col">Student</th>
-                        <th scope="col">Message</th>
-                        <th scope="col">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var pledge in Model.Pledges)
-                    {
+        @if (Model.Status == ProjectStatus.Open && currentUserId != Model.OwnerId)
+        {
+            if (currentUserId is null)
+            {
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   asp-route-returnUrl="@Url.Action("Details", "Projects", new { id = Model.Id })"
+                   class="btn btn-primary mt-3">Log in to offer your knowledge</a>
+            }
+            else
+            {
+                <a asp-controller="Pledges"
+                   asp-action="Create"
+                   asp-route-projectId="@Model.Id"
+                   class="btn btn-primary mt-3">Offer</a>
+            }
+        }
+
+        <h2 class="h4 mt-4">Pledges</h2>
+        @if (Model.Pledges.Count == 0)
+        {
+            <p class="text-muted">No pledges yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
                         <tr>
-                            <td>@pledge.Skill.Name</td>
-                            <td>@pledge.Hours hours</td>
-                            <td>@pledge.User.Email</td>
-                            <td>@pledge.Message</td>
-                            <td>
-                                @if (currentUserId == pledge.UserId)
-                                {
-                                    <form asp-controller="Pledges" asp-action="Withdraw" method="post">
-                                        <input type="hidden" name="id" value="@pledge.Id" />
-                                        <button type="submit"
-                                                class="btn btn-sm btn-outline-danger"
-                                                onclick="return confirm('Withdraw this pledge?');">Withdraw</button>
-                                    </form>
-                                }
-                            </td>
+                            <th scope="col">Skill</th>
+                            <th scope="col">Hours</th>
+                            <th scope="col">Student</th>
+                            <th scope="col">Message</th>
+                            <th scope="col">Actions</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+                    </thead>
+                    <tbody>
+                        @foreach (var pledge in Model.Pledges)
+                        {
+                            <tr>
+                                <td>@pledge.Skill.Name</td>
+                                <td>
+                                    <span class="hours-pill">@pledge.Hours hours</span>
+                                </td>
+                                <td>@pledge.User.Email</td>
+                                <td>@pledge.Message</td>
+                                <td>
+                                    @if (currentUserId == pledge.UserId)
+                                    {
+                                        <form asp-controller="Pledges" asp-action="Withdraw" method="post">
+                                            <input type="hidden" name="id" value="@pledge.Id" />
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Withdraw this pledge?');">Withdraw</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </article>
