@@ -1,40 +1,68 @@
 @model PledgeFormViewModel
 
 @{
-    ViewData["Title"] = "Offer a skill";
+    ViewData["Title"] = "Offer your knowledge";
 }
 
-<h1>Offer a skill</h1>
-<p class="lead">Back <strong>@Model.ProjectTitle</strong> with your knowledge and time.</p>
+<div class="form-page pledge-form-page mx-auto">
+    <div class="project-card project-form-card card">
+        <div class="card-body">
+            <h1>Offer your knowledge</h1>
+            <p class="lead">Back <strong>@Model.ProjectTitle</strong> with your knowledge and time.</p>
 
-<form asp-action="Create" method="post">
-    <input asp-for="ProjectId" type="hidden" />
-    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+            <form asp-action="Create" method="post">
+                <input asp-for="ProjectId" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert"></div>
 
-    <div class="mb-3">
-        <label asp-for="SkillId" class="form-label">Skill</label>
-        <select asp-for="SkillId" asp-items="Model.SkillOptions" class="form-select">
-            <option value="">Choose a skill</option>
-        </select>
-        <span asp-validation-for="SkillId" class="text-danger"></span>
+                <div class="mb-3">
+                    <label asp-for="SkillId" class="form-label">Which skill do you offer?</label>
+                    <select asp-for="SkillId" asp-items="Model.SkillOptions" class="form-select">
+                        <option value="">Choose a skill</option>
+                    </select>
+                    <span asp-validation-for="SkillId" class="text-danger"></span>
+                </div>
+
+                <div class="row g-3 align-items-start mb-3">
+                    <div class="col-md-7">
+                        <label asp-for="Hours" class="form-label">How many hours can you give?</label>
+                        <input asp-for="Hours" type="number" min="1" max="200" class="form-control" />
+                        <span asp-validation-for="Hours" class="text-danger"></span>
+                        <div class="form-text">Between 1 and 200 hours.</div>
+                    </div>
+                    <div class="col-md-5">
+                        <span class="form-label d-block">Quick select</span>
+                        <div class="d-flex flex-wrap gap-2" aria-label="Quick hour choices">
+                            <button type="button" class="btn btn-outline-primary" data-hours-choice="2">2 h</button>
+                            <button type="button" class="btn btn-outline-primary" data-hours-choice="5">5 h</button>
+                            <button type="button" class="btn btn-outline-primary" data-hours-choice="10">10 h</button>
+                            <button type="button" class="btn btn-outline-primary" data-hours-choice="20">20 h</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Message" class="form-label">Message to the team (optional)</label>
+                    <textarea asp-for="Message" class="form-control" rows="4" placeholder="Share how your skills and time could help this project."></textarea>
+                    <span asp-validation-for="Message" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-accent">Offer my knowledge</button>
+                <a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        </div>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="Hours" class="form-label"></label>
-        <input asp-for="Hours" class="form-control" />
-        <span asp-validation-for="Hours" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Message" class="form-label"></label>
-        <textarea asp-for="Message" class="form-control" rows="4"></textarea>
-        <span asp-validation-for="Message" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Offer</button>
-    <a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId" class="btn btn-outline-secondary">Cancel</a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll("[data-hours-choice]").forEach(button => {
+            button.addEventListener("click", () => {
+                const hoursInput = document.getElementById("Hours");
+                hoursInput.value = button.dataset.hoursChoice;
+                hoursInput.dispatchEvent(new Event("input", { bubbles: true }));
+                hoursInput.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+        });
+    </script>
 }

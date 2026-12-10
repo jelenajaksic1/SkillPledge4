@@ -225,6 +225,56 @@ main {
   color: var(--sp-blue);
 }
 
+.form-page {
+  max-width: 48rem;
+}
+
+.pledge-form-page {
+  max-width: 42rem;
+}
+
+.project-form-card {
+  margin-bottom: 1.5rem;
+}
+
+.skill-toggle-item {
+  display: inline-flex;
+}
+
+.skill-toggle {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+}
+
+.btn-check:checked + .skill-toggle::before {
+  content: "✓";
+  font-weight: 700;
+}
+
+.btn-check:checked + .skill-toggle {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--sp-blue);
+  --bs-btn-border-color: var(--sp-blue);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--sp-blue-dark);
+  --bs-btn-hover-border-color: var(--sp-blue-dark);
+}
+
+.btn-check:focus-visible + .skill-toggle {
+  outline: 3px solid var(--sp-star);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.validation-summary-valid {
+  display: none;
+}
+
 .filter-bar {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
