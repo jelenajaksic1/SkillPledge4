@@ -1,14 +1,47 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using SkillPledge4.Data;
 using SkillPledge4.Models;
+using SkillPledge4.ViewModels;
 using System.Diagnostics;
 
 namespace SkillPledge4.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController(ApplicationDbContext context) : Controller
     {
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var topHelpers = await context.Pledges
+                .AsNoTracking()
+                .GroupBy(pledge => pledge.UserId)
+                .Select(group => new
+                {
+                    UserId = group.Key,
+                    Hours = group.Sum(pledge => pledge.Hours),
+                    Projects = group.Select(pledge => pledge.ProjectId).Distinct().Count()
+                })
+                .Join(
+                    context.Users.AsNoTracking(),
+                    totals => totals.UserId,
+                    user => user.Id,
+                    (totals, user) => new { User = user, totals.Hours, totals.Projects })
+                .OrderByDescending(helper => helper.Hours)
+                .ThenBy(helper => helper.User.Email == null
+                    ? "A student"
+                    : helper.User.Email.IndexOf("@") > 0
+                        ? helper.User.Email.Substring(0, helper.User.Email.IndexOf("@"))
+                        : "A student")
+                .Take(5)
+                .ToListAsync();
+
+            var viewModel = new HomeViewModel
+            {
+                TopHelpers = topHelpers
+                    .Select(helper => new TopHelper(helper.User.PublicName(), helper.Hours, helper.Projects))
+                    .ToList()
+            };
+
+            return View(viewModel);
         }
 
         public IActionResult Privacy()

@@ -1,4 +1,5 @@
-﻿@{
+﻿@model SkillPledge4.ViewModels.HomeViewModel
+@{
     ViewData["Title"] = "Home Page";
 }
 
@@ -6,3 +7,31 @@
     <h1 class="display-4">Welcome</h1>
     <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
 </div>
+
+<section class="container py-4" aria-labelledby="top-helpers-title">
+    <div class="top-helpers-section mx-auto">
+        <h2 id="top-helpers-title" class="mb-3">Top helpers</h2>
+        @if (Model.TopHelpers.Count == 0)
+        {
+            <div class="project-empty-state text-center">
+                <p>No pledges yet – be the first to offer your knowledge</p>
+                <a asp-controller="Projects" asp-action="Index" class="btn btn-primary">Browse projects</a>
+            </div>
+        }
+        else
+        {
+            <ol class="list-group list-group-numbered top-helpers-list">
+                @foreach (var topHelper in Model.TopHelpers)
+                {
+                    <li class="list-group-item d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+                        <span class="fw-semibold text-break">@topHelper.Name</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="hours-pill">@topHelper.Hours h</span>
+                            <span class="text-secondary">@topHelper.Projects @(topHelper.Projects == 1 ? "project" : "projects")</span>
+                        </div>
+                    </li>
+                }
+            </ol>
+        }
+    </div>
+</section>

@@ -279,6 +279,20 @@ main {
   white-space: nowrap;
 }
 
+.top-helpers-section {
+  max-width: 48rem;
+}
+
+.top-helpers-list .list-group-item {
+  border-color: var(--sp-line);
+  background: #fff;
+}
+
+.top-helpers-list .list-group-item::before {
+  color: var(--sp-blue);
+  font-weight: 700;
+}
+
 .form-floating > .form-control-plaintext::placeholder,
 .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
